@@ -5,7 +5,7 @@ import { t } from "./i18n.js";
 
 // Dominio del sito: non esiste ancora. Se un giorno c'e, scriverlo qui (es. "prontoperdoomsday.it"):
 // comparira nella riga di invito della card post. Vuoto = riga nascosta.
-export const SITE_DOMAIN = "";
+export const SITE_DOMAIN = "waitingfordoomsday.help";
 
 export const FORMATS = {
   post: { w: 1080, h: 1350, arch: { top: 166, bot: 904 } },
@@ -283,13 +283,8 @@ function drawPost(ctx, d, th) {
   ctx.fillStyle = rg; ctx.fillRect(240, 1206, 600, 3);
 
   if (SITE_DOMAIN) {
-    ctx.textBaseline = "top"; ctx.textAlign = "left";
-    const a = t("card.cta") + " · ", b = SITE_DOMAIN;
-    ctx.font = "400 32px " + th.body; const wa = ctx.measureText(a).width;
-    ctx.font = "700 32px " + th.body; const wb = ctx.measureText(b).width;
-    let x = cx - (wa + wb) / 2;
-    ctx.font = "400 32px " + th.body; ctx.fillStyle = th.text; ctx.fillText(a, x, 1226);
-    ctx.font = "700 32px " + th.body; ctx.fillStyle = th.accent; ctx.fillText(b, x + wa, 1226);
+    // solo il dominio, centrato: la vecchia frase di invito parlava del piano, rimosso nel round 4
+    centered(ctx, SITE_DOMAIN, cx, 1226, "700 32px " + th.body, th.accent);
     centered(ctx, t("card.legal"), cx, 1274, "400 28px " + th.body, th.muted);
   } else {
     // senza dominio: solo la nota legale, centrata nello spazio rimasto

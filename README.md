@@ -18,7 +18,10 @@ Serve un server HTTP (i moduli ES non funzionano da `file://`). Per metterlo onl
 ## Struttura
 
 ```
-index.html              pagina (CSP via <meta>; il testo statico è allineato a i18n.js)
+index.html              pagina (CSP via <meta>; il testo statico è allineato a i18n.js); è la sorgente delle pagine per lingua
+it/ en/ es/ fr/ de/ pt/ pagine per lingua generate da tools/sync-i18n.mjs (non modificarle a mano)
+sitemap.xml robots.txt  sitemap (generata) con le alternative hreflang; robots.txt la indica
+assets/og/              anteprime per i social 1200×630, una per lingua (tools/og.py)
 css/tokens.css          token del designer (palette, font, texture, movimento)
 css/theme.css           alias dei token + variabili --card-* lette dalla card
 css/style.css           layout mobile first e componenti
@@ -31,7 +34,8 @@ js/card.js              card su canvas: post, story, badge trasparente (legge i 
 js/data.js              titoli, anni, durate, riassunti per lingua, titoli ufficiali localizzati
 js/i18n.js              tutte le stringhe per lingua (it, en, es, fr, de, pt) + LANGS, setLang, t
 js/storage.js           localStorage: waitingfordoomsday:v1 (titoli visti) e waitingfordoomsday:lang
-tools/sync-i18n.mjs     riscrive il testo statico di index.html da i18n.js
+tools/sync-i18n.mjs     riscrive da i18n.js e data.js il testo statico e il blocco SEO di index.html, le pagine per lingua e sitemap.xml
+tools/og.py             genera assets/og/og-<lingua>.jpg (Playwright)
 tools/shots.py          genera gli screenshot a 390px
 tests/*.test.mjs        test unitari (node --test): dati, durate, progresso, ore mancanti, locandine, i18n, scelta lingua
 tests/e2e.py            end-to-end con Playwright (Chrome)
@@ -40,7 +44,8 @@ tests/e2e.py            end-to-end con Playwright (Chrome)
 ## Lingue
 
 - Scelta: lingua salvata (`waitingfordoomsday:lang`) > prima lingua supportata di `navigator.languages` > inglese. L'italiano solo se è la prima supportata. `<html lang>` viene aggiornato (portoghese → `pt-BR`).
-- Per aggiungere o correggere un testo: `js/i18n.js` (stesse chiavi in tutte le lingue, i segnaposto `{n}` devono coincidere: lo verifica `tests/i18n.test.mjs`), poi `node tools/sync-i18n.mjs`.
+- URL: `/` sceglie la lingua come sopra (pagina `x-default`); `/it/`, `/en/`, `/es/`, `/fr/`, `/de/`, `/pt/` hanno la lingua fissata dall'URL (`data-lang` su `<html>`) e il testo già tradotto nell'HTML, così i motori di ricerca indicizzano ogni lingua. Su queste pagine i pulsanti lingua aprono la pagina della lingua scelta (e la salvano). Ogni pagina ha titolo, descrizione, canonical, hreflang, Open Graph/Twitter e JSON-LD (WebSite, WebPage, ItemList dei 18 titoli): lo verifica `tests/seo.test.mjs`.
+- Per aggiungere o correggere un testo: `js/i18n.js` (stesse chiavi in tutte le lingue, i segnaposto `{n}` devono coincidere: lo verifica `tests/i18n.test.mjs`), poi `node tools/sync-i18n.mjs` (e `python3 tools/og.py` se cambiano titolo, marchio o etichetta della lista). `tests/i18n-sync.test.mjs` fallisce se i file generati non sono allineati.
 - Riassunti: `text.<lingua>.recap` in `js/data.js` (2-3 frasi, massimo 240 caratteri). Titoli localizzati: campo `names`, con ripiego sul titolo inglese.
 
 ## Dati salvati

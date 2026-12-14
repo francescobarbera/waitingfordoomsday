@@ -27,7 +27,7 @@ def check(name, cond, extra=""):
 def hm(minutes):
     return minutes // 60, minutes % 60
 
-def new_page(b, locale="it-IT", w=390, h=844, reduced=True, init=None, langs=None, seen=None, lang=None):
+def new_page(b, locale="it-IT", w=390, h=844, reduced=True, init=None, langs=None, seen=None, lang=None, path=""):
     ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, is_mobile=True, has_touch=True, locale=locale,
                         reduced_motion="reduce" if reduced else "no-preference", accept_downloads=True)
     if langs: ctx.add_init_script("Object.defineProperty(navigator,'languages',{get:()=>%s})" % langs)
@@ -40,7 +40,7 @@ def new_page(b, locale="it-IT", w=390, h=844, reduced=True, init=None, langs=Non
     pg.on("console", lambda m: pg.problems.append(m.text) if m.type in ("error", "warning") else None)
     pg.on("pageerror", lambda e: pg.problems.append("PAGEERR " + str(e)))
     pg.on("request", lambda r: pg.hosts.add(r.url.split("/")[2]) if r.url.startswith("http") else None)
-    pg.goto(URL)
+    pg.goto(URL + path)
     pg.wait_for_selector("#list .row")
     pg.wait_for_timeout(250)
     return pg
@@ -240,6 +240,22 @@ with sync_playwright() as p:
     pm.reload(); pm.wait_for_selector("#list .row"); pm.wait_for_timeout(200)
     check("migrazione: dopo il ricaricamento i dati restano", seen_ids(pm) == ["xmen", "x2"])
     pm.context.close()
+
+    # ---------- pagine per lingua (/de/, /fr/, ...) ----------
+    pd = new_page(b, locale="it-IT", path="de/", init="if(!sessionStorage.getItem('l')){sessionStorage.setItem('l','1');localStorage.setItem('waitingfordoomsday:lang','fr')}")
+    check("/de/: lingua fissata dall'URL (vince sulla scelta salvata e sul browser)", pd.evaluate("document.documentElement.lang") == "de" and "lang-pending" not in pd.evaluate("document.documentElement.className"))
+    check("/de/: testi, titolo e lista in tedesco", pd.inner_text("#missed-h").lower() == "was du verpasst hast" and pd.title().startswith("Bereit") and len(seen_ids(pd)) == 0 and pd.locator("#list .row").count() == 18)
+    pd.evaluate("window.scrollTo(0, document.body.scrollHeight)"); pd.wait_for_timeout(400); pd.evaluate("window.scrollTo(0, 0)")
+    pd.wait_for_function("[...document.querySelectorAll('.row__img')].slice(0, 6).every(i => i.complete && i.naturalWidth > 0)", timeout=10000)
+    check("/de/: locandine caricate con i percorsi relativi", pd.evaluate("[...document.querySelectorAll('.row__img')].slice(0, 6).every(i => i.naturalWidth > 0)"))
+    tap(pd, 0)
+    check("/de/: lo stato visto e lo stesso del resto del sito", "xmen" in pd.evaluate("JSON.parse(localStorage.getItem('waitingfordoomsday:v1')).seen"))
+    with pd.expect_navigation():
+        pd.click(".langbar__btn[data-lang=es]")
+    pd.wait_for_selector("#list .row")
+    check("/de/ -> ES apre /es/ e salva la lingua", pd.url.endswith("/es/") and pd.evaluate("document.documentElement.lang") == "es" and pd.evaluate("localStorage.getItem('waitingfordoomsday:lang')") == "es" and seen_ids(pd)[:1] == ["xmen"], [pd.url, pd.evaluate("document.documentElement.lang"), pd.evaluate("localStorage.getItem('waitingfordoomsday:lang')"), seen_ids(pd)])
+    check("pagine per lingua: nessun errore in console", not pd.problems, pd.problems)
+    pd.context.close()
     b.close()
 
 bad = [n for ok, n in results if not ok]

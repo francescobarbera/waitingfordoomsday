@@ -12,6 +12,11 @@ let cardModPromise = null;
 const loadCard = () => (cardModPromise ||= import("./card.js"));
 const FORMATS = { post: { w: 1080, h: 1350 }, story: { w: 1080, h: 1920 }, badge: { w: 1080, h: 1080 } };
 
+// Percorsi relativi a questo modulo: valgono sia per / sia per le pagine per lingua (/en/, /de/, ...).
+const POSTERS = new URL("../assets/posters/", import.meta.url).href;
+// Pagina con la lingua nell'URL (data-lang su <html>): cambiare lingua vuol dire aprire la pagina di quella lingua.
+const FIXED_LANG = document.documentElement.dataset.lang || "";
+
 const ORDERED = TITLES.slice().sort((a, b) => a.order - b.order);
 let state = load();
 let format = "post";
@@ -88,13 +93,17 @@ function applyI18n() {
   document.querySelector('meta[name="description"]').setAttribute("content", t("meta.description"));
   for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll("[data-i18n-aria]")) el.setAttribute("aria-label", t(el.dataset.i18nAria));
-  $("hero-visual").setAttribute("aria-label", t("ready.meterName"));
   $("sources").textContent = t("footer.sources", { date: new Date(META.lastVerified + "T12:00:00").toLocaleDateString(langTag(), { day: "numeric", month: "long", year: "numeric" }) });
   for (const b of document.querySelectorAll(".langbar__btn")) b.setAttribute("aria-pressed", String(b.dataset.lang === LANG));
   updateDownloadLabel();
 }
 function switchLang(code) {
   if (code === LANG) return;
+  if (FIXED_LANG) {
+    saveLang(code);
+    window.location.assign(new URL("../" + code + "/", import.meta.url).href);
+    return;
+  }
   setLang(code);
   saveLang(code);
   applyI18n();
@@ -105,7 +114,7 @@ function switchLang(code) {
 /* ---------- lista ---------- */
 function buildRow(title, index) {
   const id = title.id;
-  const img = h("img", { class: "row__img", src: "assets/posters/" + title.poster, alt: "", width: "342", height: "513", loading: index < 6 ? "eager" : "lazy", decoding: "async", draggable: "false" });
+  const img = h("img", { class: "row__img", src: POSTERS + title.poster, alt: "", width: "342", height: "513", loading: index < 6 ? "eager" : "lazy", decoding: "async", draggable: "false" });
   const poster = h("span", { class: "row__poster", "aria-hidden": "true" }, img, h("span", { class: "row__fallback", text: name(title) }),
     h("span", { class: "row__stamp" }, checkIcon()));
   const body = h("span", { class: "row__body" },
@@ -162,7 +171,7 @@ function paintDock() {
 function paintMissed() {
   const list = missed(TITLES, state);
   $("missed-list").replaceChildren(...list.map((title) => h("li", { class: "miss", "data-id": title.id },
-    h("img", { class: "miss__img", src: "assets/posters/" + title.poster, alt: "", width: "342", height: "513", loading: "lazy", decoding: "async" }),
+    h("img", { class: "miss__img", src: POSTERS + title.poster, alt: "", width: "342", height: "513", loading: "lazy", decoding: "async" }),
     h("div", { class: "miss__body" },
       h("h3", { class: "miss__title", text: name(title) }),
       h("p", { class: "miss__meta", text: title.year + " · " + runtimeText(title) }),

@@ -26,22 +26,22 @@
   <a class="skip" href="#main" data-i18n="skip">Vai al contenuto</a>
   <noscript><p class="noscript" data-i18n="noscript">Questo sito ha bisogno di JavaScript per funzionare.</p></noscript>
 
-  <div class="hud" id="hud" aria-hidden="true">
-    <div class="hud__in">
-      <span class="hud__label" data-i18n="ready.meterLabel">Sei pronto al</span>
-      <b class="hud__pct"><span id="hud-pct">0</span><small>%</small></b>
-      <div class="hud__bar" id="hud-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    </div>
-  </div>
-
   <header class="site-head" id="top">
     <div class="wrap">
       <a class="brand" href="#top"><svg class="sigil" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M24 7l17 17-17 17L7 24z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="15" r="5.5" fill="currentColor"/><circle cx="33" cy="24" r="5.5" fill="currentColor"/><circle cx="24" cy="33" r="5.5" fill="currentColor"/><circle cx="15" cy="24" r="5.5" fill="currentColor"/><circle cx="24" cy="24" r="3" fill="var(--sigil-core,#0A0E0C)"/></svg><span data-i18n="brand">Pronto per Doomsday</span></a>
       <span class="badge-fan" data-i18n="badgeFan">Progetto di fan</span>
-    </div>
+      </div>
     <div class="wrap">
       <div class="langbar" id="langbar" role="group" aria-label="Lingua" data-i18n-aria="lang.label"><button type="button" class="langbar__btn" data-lang="it" lang="it" aria-label="Italiano" aria-pressed="true">IT</button><button type="button" class="langbar__btn" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button><button type="button" class="langbar__btn" data-lang="es" lang="es" aria-label="Español" aria-pressed="false">ES</button><button type="button" class="langbar__btn" data-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button><button type="button" class="langbar__btn" data-lang="de" lang="de" aria-label="Deutsch" aria-pressed="false">DE</button><button type="button" class="langbar__btn" data-lang="pt" lang="pt-BR" aria-label="Português (Brasil)" aria-pressed="false">PT</button></div>
+      </div>
     </div>
+    <div class="headbar" id="dock" role="group" aria-label="Tempo che ti manca" data-i18n-aria="dock.label">
+      <div class="headbar__in wrap">
+        <p class="headbar__left" id="dock-left"></p>
+        <button type="button" class="btn btn--primary headbar__share" id="open-share" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg><span data-i18n="ready.share">Condividi</span></button>
+      </div>
+    </div>
+
   </header>
 
   <section class="hero" aria-labelledby="hero-h">
@@ -67,7 +67,7 @@
         <div class="txt n" aria-hidden="true"><span id="hero-pct">0</span><small>%</small></div>
         <div class="mini" aria-hidden="true" id="hero-mini"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
-    </div>
+      </div>
   </section>
 
   <main id="main">
@@ -103,15 +103,8 @@
     <div class="wrap">
       <p><strong data-i18n="footer.fanNote">Progetto di fan, non affiliato a Marvel né a Disney.</strong> <span data-i18n="footer.disclaimer">Sito non ufficiale, non approvato da Marvel Studios o The Walt Disney Company. Marvel, Avengers e i titoli citati sono marchi dei rispettivi proprietari. Le locandine appartengono ai rispettivi titolari e sono usate solo a scopo illustrativo.</span></p>
       <p id="sources"></p>
-    </div>
+      </div>
   </footer>
-
-  <div class="dock" id="dock" role="group" aria-label="Tempo che ti manca" data-i18n-aria="dock.label">
-    <div class="dock__in wrap">
-      <p class="dock__left" id="dock-left"></p>
-      <button type="button" class="btn btn--primary dock__share" id="open-share" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg><span data-i18n="ready.share">Condividi</span></button>
-    </div>
-  </div>
 
   <div class="sheet" id="sheet" hidden>
     <div class="sheet__backdrop" id="sheet-backdrop"></div>
@@ -132,8 +125,8 @@
         <button type="button" class="btn btn--secondary" id="download">Scarica 1080×1350</button>
       </div>
       <p class="help" id="card-status" role="status"></p>
+      </div>
     </div>
-  </div>
 
   <div class="confetti" id="confetti" aria-hidden="true"></div>
   <p class="sr-only" id="live" role="status" aria-live="polite"></p>

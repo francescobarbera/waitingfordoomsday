@@ -50,7 +50,7 @@ function h(tag, attrs, ...children) {
 const persist = () => save(state);
 const name = (title) => titleName(title, LANG);
 const recapText = (title) => (title.text[LANG] || title.text.it).recap;
-const BG_SELECTOR = ".hud, .site-head, .hero, #main, .site-footer, .dock";
+const BG_SELECTOR = ".site-head, .hero, #main, .site-footer";
 const setBackgroundInert = (on) => { for (const el of document.querySelectorAll(BG_SELECTOR)) el.toggleAttribute("inert", on); };
 
 /** "1 h 44 min" (le serie: "Serie · 4 h 51 min") */
@@ -154,8 +154,8 @@ function paintRows() {
 function paintDock() {
   const p = leftParts();
   const el = $("dock-left");
-  if (p.done) el.replaceChildren(h("span", { class: "dock__done", text: p.done }));
-  else el.replaceChildren(h("span", { class: "dock__lead", text: p.lead }), " ", h("b", { class: "dock__time", text: p.time }));
+  if (p.done) el.replaceChildren(h("span", { class: "headbar__done", text: p.done }));
+  else el.replaceChildren(h("span", { class: "headbar__lead", text: p.lead }), " ", h("b", { class: "headbar__time", text: p.time }));
 }
 
 /* ---------- "Cosa ti sei perso" ---------- */
@@ -210,9 +210,7 @@ function paintScore(opts) {
   const seen = TITLES.filter((x) => state.seen.has(x.id)).length;
   const prev = Number($("hero-pct").dataset.v || 0);
   tween($("hero-pct"), p);
-  tween($("hud-pct"), p);
   paintSegments($("hero-mini"), p);
-  paintSegments($("hud-bar"), p);
   const hv = $("hero-visual");
   hv.setAttribute("aria-valuenow", String(p));
   hv.setAttribute("aria-valuetext", t("ready.meterValue", { n: p }));
@@ -380,10 +378,6 @@ function init() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && sheetOpen) closeSheet();
   });
-
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver((entries) => $("hud").classList.toggle("is-on", !entries[0].isIntersecting && entries[0].boundingClientRect.top < 0)).observe($("hero-visual"));
-  }
   wasComplete = TITLES.every((x) => state.seen.has(x.id));
   sync({ user: false });
 }

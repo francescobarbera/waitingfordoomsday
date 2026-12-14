@@ -2,7 +2,7 @@
 
 Pagina statica, **mobile first**, per prepararsi a *Avengers: Doomsday* (in sala dal 18 dicembre 2026 negli USA). Disponibile in italiano (predefinito), inglese, spagnolo, francese, tedesco e portoghese (Brasile).
 
-Una lista semplice di tutti i 18 film e serie, in ordine di visione, ognuno con locandina, titolo, anno e durata. Si tocca una riga per segnarla come vista. La percentuale in alto è il progresso semplice (titoli visti su 18). La barra fissa in basso dice a parole quante ore mancano da guardare, cioè la somma delle durate di tutti i titoli non visti (per le serie la durata totale della stagione), per esempio «Ti mancano 27 ore e 30 min», e contiene il pulsante Condividi. In fondo, la sezione «Cosa ti sei perso» riassume in 2-3 frasi ogni titolo non ancora visto, in ordine, e si aggiorna subito; quando hai visto tutto mostra «Sei pronto per Doomsday!». Condividi apre un foglio con anteprima e tre formati (Post 1080×1350, Story 1080×1920, Badge 1080×1080 trasparente).
+Una lista semplice di tutti i 18 film e serie, in ordine di visione, ognuno con locandina, titolo, anno e durata. Si tocca una riga per segnarla come vista. La percentuale in alto è il progresso semplice (titoli visti su 18). L'intestazione fissa in alto dice a parole quante ore mancano da guardare, cioè la somma delle durate di tutti i titoli non visti (per le serie la durata totale della stagione), per esempio «Ti mancano 27 ore e 30 min», e contiene il pulsante Condividi. In fondo, la sezione «Cosa ti sei perso» riassume in 2-3 frasi ogni titolo non ancora visto, in ordine, e si aggiorna subito; quando hai visto tutto mostra «Sei pronto per Doomsday!». Condividi apre un foglio con anteprima e tre formati (Post 1080×1350, Story 1080×1920, Badge 1080×1080 trasparente).
 
 Nessun framework, nessuna build, nessuna dipendenza a runtime: HTML + CSS + moduli JavaScript. Nessuna richiesta esterna (CSP `default-src 'self'`, nessuno stile inline).
 
@@ -25,7 +25,7 @@ css/style.css           layout mobile first e componenti
 fonts/                  woff2 self-hosted (Cinzel, Source Sans 3, Big Shoulders Display)
 assets/posters/         18 locandine WebP 342×513 + manifest.json (titolo → pagina e immagine di origine)
 js/boot.js              script bloccante: sceglie la lingua prima del primo paint
-js/main.js              interfaccia: lista, barra delle ore mancanti, «Cosa ti sei perso», foglio di condivisione
+js/main.js              interfaccia: lista, ore mancanti nell'intestazione, «Cosa ti sei perso», foglio di condivisione
 js/plan.js              logica pura: progresso, minuti mancanti, titoli non visti (testata)
 js/card.js              card su canvas: post, story, badge trasparente (legge i colori da theme.css)
 js/data.js              titoli, anni, durate, riassunti per lingua, titoli ufficiali localizzati

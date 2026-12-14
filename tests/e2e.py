@@ -62,10 +62,21 @@ with sync_playwright() as p:
             .map(e => { const r = e.getBoundingClientRect(); return [e.id || e.className || e.tagName, Math.round(r.width), Math.round(r.height)]; })
             .filter(x => x[1] > 0 && (x[1] < 44 || x[2] < 44))""")
         check("%dpx: tutti i bersagli toccabili >= 44px" % w, not small, small)
-        dock_box = pg.evaluate("(() => { const r = document.getElementById('dock').getBoundingClientRect(); const s = document.getElementById('open-share').getBoundingClientRect(); return [Math.round(r.bottom), innerHeight, s.top >= r.top, s.bottom <= r.bottom, s.width > 0] })()")
-        check("%dpx: barra fissa in basso con Condividi sempre visibile" % w, dock_box[0] == dock_box[1] and dock_box[2] and dock_box[3] and dock_box[4], dock_box)
+        hb = pg.evaluate("(() => { const hd = document.querySelector('.site-head'); const r = hd.getBoundingClientRect(); const s = document.getElementById('open-share').getBoundingClientRect(); const t = document.querySelector('.headbar__time'); return [getComputedStyle(hd).position, Math.round(r.top), document.getElementById('dock').closest('header') !== null, s.top >= r.top && s.bottom <= r.bottom && s.width > 0, s.height >= 44, !document.querySelector('.dock'), getComputedStyle(document.body).paddingBottom, t ? t.scrollWidth <= t.clientWidth + 1 && t.getBoundingClientRect().height < parseFloat(getComputedStyle(t).fontSize) * 1.6 : true] })()")
+        check("%dpx: intestazione sticky in alto con ore mancanti e Condividi" % w, hb[0] == "sticky" and hb[1] == 0 and hb[2] and hb[3] and hb[4], hb)
+        check("%dpx: nessuna barra in basso e nessun padding inferiore" % w, hb[5] and hb[6] in ("0px", ""), hb)
+        check("%dpx: il tempo sta su una riga" % w, hb[7], hb)
         check("%dpx: la barra dice a parole quanto manca" % w, dock(pg).lower().startswith("ti mancano") and "ore" in dock(pg), dock(pg))
         pg.context.close()
+
+    for lang in ("de", "fr", "es", "pt", "en"):
+        pg = new_page(b, w=320, h=700, lang=lang, seen=["xmen"])
+        ok = pg.evaluate("(() => { const t = document.querySelector('.headbar__time'); return t.scrollWidth <= t.clientWidth + 1 && t.getBoundingClientRect().height < parseFloat(getComputedStyle(t).fontSize) * 1.6 && document.documentElement.scrollWidth <= innerWidth; })()")
+        check("320px %s: il tempo nell'intestazione sta su una riga, nessun overflow" % lang, ok, pg.inner_text("#dock-left"))
+        pg.context.close()
+    pg = new_page(b, w=320, h=700, lang="de", seen=["xmen", "x2", "firstavenger", "avengers", "civilwar", "infinitywar", "endgame", "loki1", "shangchi", "nwh", "dsmm", "wakandaforever", "loki2", "dw", "bnw", "thunderbolts", "ff", "bnd"])
+    check("320px de: 'Hai visto tutto' sta nell'intestazione senza overflow", pg.evaluate("document.documentElement.scrollWidth <= innerWidth") and pg.evaluate("(() => { const e = document.querySelector('.headbar__done'); const r = e.getBoundingClientRect(); return r.right <= document.getElementById('open-share').getBoundingClientRect().left && r.bottom <= document.querySelector('.site-head').getBoundingClientRect().bottom + 1 })()"), pg.inner_text("#dock-left"))
+    pg.context.close()
 
     # ---------- lista ----------
     pg = new_page(b)
@@ -83,6 +94,10 @@ with sync_playwright() as p:
     check("nessun host esterno", pg.hosts == {URL.split('/')[2]}, pg.hosts)
     check("nessun errore/avviso in console (CSP inclusa)", not pg.problems, pg.problems)
     check("tutti i pulsanti hanno un nome accessibile", pg.evaluate("[...document.querySelectorAll('button')].filter(b => !(b.getAttribute('aria-label') || b.textContent.trim())).length") == 0)
+
+    pg.evaluate("window.scrollTo(0, 1500)"); pg.wait_for_timeout(300)
+    check("scorrendo, l'intestazione resta in alto con Condividi", pg.evaluate("Math.round(document.querySelector('.site-head').getBoundingClientRect().top)") == 0 and pg.locator("#open-share").is_visible() and pg.evaluate("document.querySelector('.hud') === null"))
+    pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(200)
 
     # ---------- segnare visto ----------
     h, m = hm(TOTAL)
@@ -120,11 +135,11 @@ with sync_playwright() as p:
     check("Azzera riporta tutto a non visto", pct(pg) == 0 and not seen_ids(pg) and len(missed_ids(pg)) == 18)
 
     # ---------- condivisione ----------
-    check("Condividi visibile nella barra anche a 0%", pg.locator("#open-share").is_visible())
+    check("Condividi visibile nell'intestazione anche a 0%", pg.locator("#open-share").is_visible())
     pg.click("#open-share")
     pg.wait_for_selector("#sheet.is-open")
     pg.wait_for_function("() => document.getElementById('card').dataset.percent !== undefined", timeout=15000)
-    check("sheet aperto come dialogo, sfondo inerte", pg.get_attribute("#sheet .sheet__panel", "role") == "dialog" and pg.evaluate("document.querySelector('.dock').inert"))
+    check("sheet aperto come dialogo, sfondo inerte", pg.get_attribute("#sheet .sheet__panel", "role") == "dialog" and pg.evaluate("document.querySelector('.site-head').inert"))
     dl = tempfile.mkdtemp()
     for fmt, (w, h) in {"post": (1080, 1350), "story": (1080, 1920), "badge": (1080, 1080)}.items():
         pg.locator("input[value=%s]" % fmt).check()

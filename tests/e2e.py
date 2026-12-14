@@ -74,14 +74,14 @@ with sync_playwright() as p:
         ok = pg.evaluate("(() => { const t = document.querySelector('.headbar__time'); return t.scrollWidth <= t.clientWidth + 1 && t.getBoundingClientRect().height < parseFloat(getComputedStyle(t).fontSize) * 1.6 && document.documentElement.scrollWidth <= innerWidth; })()")
         check("320px %s: il tempo nell'intestazione sta su una riga, nessun overflow" % lang, ok, pg.inner_text("#dock-left"))
         pg.context.close()
-    pg = new_page(b, w=320, h=700, lang="de", seen=["xmen", "x2", "firstavenger", "avengers", "civilwar", "infinitywar", "endgame", "loki1", "shangchi", "nwh", "dsmm", "wakandaforever", "loki2", "dw", "bnw", "thunderbolts", "ff", "bnd"])
+    pg = new_page(b, w=320, h=700, lang="de", seen=["xmen", "x2", "firstavenger", "avengers", "civilwar", "infinitywar", "endgame", "loki1", "shangchi", "nwh", "dsmm", "wakandaforever", "loki2", "dw", "bnw", "thunderbolts", "ff", "bnd", "visionquest"])
     check("320px de: 'Hai visto tutto' sta nell'intestazione senza overflow", pg.evaluate("document.documentElement.scrollWidth <= innerWidth") and pg.evaluate("(() => { const e = document.querySelector('.headbar__done'); const r = e.getBoundingClientRect(); return r.right <= document.getElementById('open-share').getBoundingClientRect().left && r.bottom <= document.querySelector('.site-head').getBoundingClientRect().bottom + 1 })()"), pg.inner_text("#dock-left"))
     pg.context.close()
 
     # ---------- lista ----------
     pg = new_page(b)
     check("lingua italiana da it-IT", pg.evaluate("document.documentElement.lang") == "it" and "doomsday" in pg.inner_text("h1").lower())
-    check("lista di tutti i 18 titoli, in ordine di visione", pg.evaluate("[...document.querySelectorAll('#list .row')].map(e=>e.dataset.id)") == IDS)
+    check("lista di tutti i 19 titoli, in ordine di visione", pg.evaluate("[...document.querySelectorAll('#list .row')].map(e=>e.dataset.id)") == IDS)
     check("ogni riga ha locandina, titolo, anno e durata", pg.evaluate("""[...document.querySelectorAll('#list .row')].every(r => r.querySelector('.row__img') && r.querySelector('.row__title').textContent.trim() && /\\d{4}/.test(r.querySelector('.row__meta').textContent) && /(h|min)/.test(r.querySelector('.row__meta').textContent))"""))
     check("durata delle serie indicata come totale della stagione", "Serie" in pg.inner_text("#list .row[data-id=loki1] .row__meta") and "4 h 51" in pg.inner_text("#list .row[data-id=loki1] .row__meta"), pg.inner_text("#list .row[data-id=loki1] .row__meta"))
     check("nessuno slider, nessun piano, nessuna numerazione di piano, nessun pulsante i", pg.evaluate("!document.querySelector('input[type=range]') && !document.querySelector('.poster__info, #recap, .finale') && !document.querySelector('[data-plan]')"))
@@ -105,7 +105,7 @@ with sync_playwright() as p:
     tap(pg, 0)
     row = pg.locator("#list .row").first
     check("tocco = visto (aria-pressed, stato, etichetta Visto)", pg.locator("#list .row__btn").first.get_attribute("aria-pressed") == "true" and row.get_attribute("data-state") == "seen" and "visto" in row.inner_text().lower())
-    check("progresso semplice: 1/18 = 5%", pct(pg) == 5, pct(pg))
+    check("progresso semplice: 1/19 = 5%", pct(pg) == 5, pct(pg))
     h, m = hm(TOTAL - RT["xmen"])
     check("la barra scala la durata del titolo visto", dock(pg).lower() == "ti mancano %d ore e %d min" % (h, m), dock(pg))
     check("stato salvato in localStorage", "xmen" in pg.evaluate("JSON.parse(localStorage.getItem('adventures:v1')).seen"))
@@ -120,19 +120,19 @@ with sync_playwright() as p:
     check("tastiera: Spazio toglie il visto", seen_ids(pg) == [])
 
     # ---------- cosa ti sei perso ----------
-    check("all'inizio 'Cosa ti sei perso' elenca tutti i 18 titoli in ordine", missed_ids(pg) == IDS and pg.inner_text("#missed-h").lower() == "cosa ti sei perso")
+    check("all'inizio 'Cosa ti sei perso' elenca tutti i 19 titoli in ordine", missed_ids(pg) == IDS and pg.inner_text("#missed-h").lower() == "cosa ti sei perso")
     tap(pg, 0); tap(pg, 3)
     check("si aggiorna subito: spariscono i titoli visti", missed_ids(pg) == [i for i in IDS if i not in ("xmen", "avengers")], missed_ids(pg))
     check("ogni voce ha un riassunto di 2-3 frasi", pg.evaluate("""[...document.querySelectorAll('#missed-list .miss__text')].every(e => { const n = e.textContent.trim().split(/(?<=[.!?])\\s+/).length; return n >= 2 && n <= 3 && e.textContent.length <= 240 })"""))
     tap(pg, 0); tap(pg, 3)
-    for i in range(18): tap(pg, i)
+    for i in range(len(IDS)): tap(pg, i)
     pg.wait_for_timeout(200)
     check("tutto visto: 100%", pct(pg) == 100, pct(pg))
     check("tutto visto: la barra dice che hai visto tutto", "hai visto tutto" in dock(pg).lower(), dock(pg))
     check("tutto visto: messaggio 'Sei pronto per Doomsday!' al posto dei riassunti", pg.locator("#missed-ready").is_visible() and not missed_ids(pg) and "pronto" in pg.inner_text("#missed-ready").lower())
     pg.on("dialog", lambda d: d.accept())
     pg.click("#reset"); pg.wait_for_timeout(200)
-    check("Azzera riporta tutto a non visto", pct(pg) == 0 and not seen_ids(pg) and len(missed_ids(pg)) == 18)
+    check("Azzera riporta tutto a non visto", pct(pg) == 0 and not seen_ids(pg) and len(missed_ids(pg)) == len(IDS))
 
     # ---------- condivisione ----------
     check("Condividi visibile nell'intestazione anche a 0%", pg.locator("#open-share").is_visible())
@@ -180,7 +180,7 @@ with sync_playwright() as p:
 
     # ---------- completamento con coriandoli ----------
     pf = new_page(b, reduced=False)
-    for i in range(18):
+    for i in range(len(IDS)):
         tap(pf, i); pf.wait_for_timeout(30)
     pf.wait_for_timeout(300)
     check("tutti visti: coriandoli", pf.locator("#confetti i").count() > 10)
@@ -204,7 +204,7 @@ with sync_playwright() as p:
         check("%s: sezione '%s' tradotta" % (code, title), pl.inner_text("#missed-h").lower() == title.lower(), pl.inner_text("#missed-h"))
         d = dock(pl)
         check("%s: barra '%s %d ... %d'" % (code, lead, hh, mm), d.lower().startswith(lead.lower()) and str(hh) in d and str(mm) in d and hours in d, d)
-        check("%s: riassunti nella lingua (%d voci)" % (code, 11), len(missed_ids(pl)) == 11)
+        check("%s: riassunti nella lingua (%d voci)" % (code, 12), len(missed_ids(pl)) == 12)
         pl.click("#open-share"); pl.wait_for_selector("#sheet.is-open")
         for fmt in ("post", "story", "badge"):
             pl.locator("input[value=%s]" % fmt).check()

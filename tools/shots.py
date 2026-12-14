@@ -17,7 +17,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     for lang, w, name in (("it", 390, "r5-top-some-seen-390-it.png"), ("en", 390, "r5-top-some-seen-390-en.png"), ("de", 320, "r5-top-some-seen-320-de.png")):
         ctx = b.new_context(viewport={"width": w, "height": 844 if w == 390 else 700}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="it-IT", reduced_motion="reduce")
-        ctx.add_init_script("localStorage.setItem('adventures:lang', %s); localStorage.setItem('adventures:v1', %s)" % (json.dumps(lang), json.dumps(json.dumps({"seen": SEEN}))))
+        ctx.add_init_script("localStorage.setItem('waitingfordoomsday:lang', %s); localStorage.setItem('waitingfordoomsday:v1', %s)" % (json.dumps(lang), json.dumps(json.dumps({"seen": SEEN}))))
         pg = ctx.new_page(); pg.goto(URL); pg.wait_for_selector("#list .row"); pg.wait_for_timeout(600)
         pg.screenshot(path=os.path.join(OUT, name)); print(name)
         ctx.close()

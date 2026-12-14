@@ -1,6 +1,6 @@
 // Stato salvato in localStorage (solo su questo dispositivo, nessun server).
 
-const KEY = "adventures:v1";
+const KEY = "waitingfordoomsday:v1";
 
 export function load() {
   const state = { seen: new Set() };
@@ -27,7 +27,7 @@ export function clear() {
   try { window.localStorage.removeItem(KEY); } catch (e) { /* niente da fare */ }
 }
 
-const LANG_KEY = "adventures:lang";
+const LANG_KEY = "waitingfordoomsday:lang";
 /** Salva la lingua scelta dall'utente (letta da js/boot.js al caricamento successivo). */
 export function saveLang(code) {
   try { window.localStorage.setItem(LANG_KEY, code); } catch (e) { /* modalita privata */ }

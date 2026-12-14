@@ -30,7 +30,7 @@ js/plan.js              logica pura: progresso, minuti mancanti, titoli non vist
 js/card.js              card su canvas: post, story, badge trasparente (legge i colori da theme.css)
 js/data.js              titoli, anni, durate, riassunti per lingua, titoli ufficiali localizzati
 js/i18n.js              tutte le stringhe per lingua (it, en, es, fr, de, pt) + LANGS, setLang, t
-js/storage.js           localStorage: adventures:v1 (titoli visti) e adventures:lang
+js/storage.js           localStorage: waitingfordoomsday:v1 (titoli visti) e waitingfordoomsday:lang
 tools/sync-i18n.mjs     riscrive il testo statico di index.html da i18n.js
 tools/shots.py          genera gli screenshot a 390px
 tests/*.test.mjs        test unitari (node --test): dati, durate, progresso, ore mancanti, locandine, i18n, scelta lingua
@@ -39,9 +39,13 @@ tests/e2e.py            end-to-end con Playwright (Chrome)
 
 ## Lingue
 
-- Scelta: lingua salvata (`adventures:lang`) > prima lingua supportata di `navigator.languages` > inglese. L'italiano solo se è la prima supportata. `<html lang>` viene aggiornato (portoghese → `pt-BR`).
+- Scelta: lingua salvata (`waitingfordoomsday:lang`) > prima lingua supportata di `navigator.languages` > inglese. L'italiano solo se è la prima supportata. `<html lang>` viene aggiornato (portoghese → `pt-BR`).
 - Per aggiungere o correggere un testo: `js/i18n.js` (stesse chiavi in tutte le lingue, i segnaposto `{n}` devono coincidere: lo verifica `tests/i18n.test.mjs`), poi `node tools/sync-i18n.mjs`.
 - Riassunti: `text.<lingua>.recap` in `js/data.js` (2-3 frasi, massimo 240 caratteri). Titoli localizzati: campo `names`, con ripiego sul titolo inglese.
+
+## Dati salvati
+
+Solo in `localStorage`, su questo dispositivo: `waitingfordoomsday:v1` (titoli visti, `{"seen": [id, ...]}`) e `waitingfordoomsday:lang` (lingua scelta). Fino al 14 dicembre 2026 le chiavi erano `adventures:v1` e `adventures:lang`: `js/boot.js` le migra una volta sola al primo caricamento (copia nella chiave nuova solo se questa è vuota e il dato vecchio è valido, poi cancella la vecchia; se lo storage non è disponibile o è pieno riprova la volta dopo). Test: `tests/storage.test.mjs`.
 
 ## Durate
 

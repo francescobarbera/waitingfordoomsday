@@ -31,8 +31,8 @@ def new_page(b, locale="it-IT", w=390, h=844, reduced=True, init=None, langs=Non
     ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, is_mobile=True, has_touch=True, locale=locale,
                         reduced_motion="reduce" if reduced else "no-preference", accept_downloads=True)
     if langs: ctx.add_init_script("Object.defineProperty(navigator,'languages',{get:()=>%s})" % langs)
-    if seen is not None: ctx.add_init_script("if(!localStorage.getItem('adventures:v1')) localStorage.setItem('adventures:v1', %s)" % json.dumps(json.dumps({"seen": seen})))
-    if lang: ctx.add_init_script("localStorage.setItem('adventures:lang', %s)" % json.dumps(lang))
+    if seen is not None: ctx.add_init_script("if(!localStorage.getItem('waitingfordoomsday:v1')) localStorage.setItem('waitingfordoomsday:v1', %s)" % json.dumps(json.dumps({"seen": seen})))
+    if lang: ctx.add_init_script("localStorage.setItem('waitingfordoomsday:lang', %s)" % json.dumps(lang))
     if init: ctx.add_init_script(init)
     pg = ctx.new_page()
     pg.problems = []
@@ -108,7 +108,7 @@ with sync_playwright() as p:
     check("progresso semplice: 1/18 = 5%", pct(pg) == 5, pct(pg))
     h, m = hm(TOTAL - RT["xmen"])
     check("la barra scala la durata del titolo visto", dock(pg).lower() == "ti mancano %d ore e %d min" % (h, m), dock(pg))
-    check("stato salvato in localStorage", "xmen" in pg.evaluate("JSON.parse(localStorage.getItem('adventures:v1')).seen"))
+    check("stato salvato in localStorage", "xmen" in pg.evaluate("JSON.parse(localStorage.getItem('waitingfordoomsday:v1')).seen"))
     pg.reload(); pg.wait_for_selector("#list .row"); pg.wait_for_timeout(200)
     check("dopo il ricaricamento il visto resta", seen_ids(pg) == ["xmen"])
     tap(pg, 0)
@@ -226,6 +226,16 @@ with sync_playwright() as p:
         pl.keyboard.press("Escape"); pl.wait_for_timeout(100)
     check("card EN e DE diverse (testo tradotto)", Image.open("/tmp/r4-card-en-story.png").tobytes() != Image.open("/tmp/r4-card-de-story.png").tobytes())
     pl.context.close()
+
+    # ---------- migrazione delle vecchie chiavi (adventures:*) ----------
+    legacy = "if(!sessionStorage.getItem('m')){sessionStorage.setItem('m','1');localStorage.setItem('adventures:v1',%s);localStorage.setItem('adventures:lang','de')}" % json.dumps(json.dumps({"seen": ["xmen", "x2"]}))
+    pm = new_page(b, init=legacy)
+    keys = pm.evaluate("[localStorage.getItem('adventures:v1'), localStorage.getItem('adventures:lang'), localStorage.getItem('waitingfordoomsday:lang')]")
+    check("migrazione: i visti salvati con la chiave vecchia restano", seen_ids(pm) == ["xmen", "x2"], seen_ids(pm))
+    check("migrazione: lingua migrata (de) e chiavi vecchie cancellate", pm.evaluate("document.documentElement.lang") == "de" and keys == [None, None, "de"], keys)
+    pm.reload(); pm.wait_for_selector("#list .row"); pm.wait_for_timeout(200)
+    check("migrazione: dopo il ricaricamento i dati restano", seen_ids(pm) == ["xmen", "x2"])
+    pm.context.close()
     b.close()
 
 bad = [n for ok, n in results if not ok]

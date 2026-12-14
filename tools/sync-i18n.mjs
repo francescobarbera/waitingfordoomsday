@@ -6,7 +6,8 @@
 // index.html e la sorgente: le pagine per lingua sono copie tradotte (percorsi con ../). Non modificarle a mano.
 // Uso: node tools/sync-i18n.mjs        (scrive i file)
 //      node tools/sync-i18n.mjs --check (esce con 1 se qualche file non e allineato)
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { t, setLang, LANGS, langTag } from "../js/i18n.js";
 import { TITLES, META, titleName } from "../js/data.js";
 
@@ -14,6 +15,23 @@ const ORIGIN = "https://waitingfordoomsday.help";
 const pageUrl = (code) => ORIGIN + "/" + (code ? code + "/" : "");
 const OG_LOCALE = { it: "it_IT", en: "en_US", es: "es_ES", fr: "fr_FR", de: "de_DE", pt: "pt_BR" };
 const root = new URL("../", import.meta.url);
+
+// Cache-busting: Cloudflare tiene CSS e JS in cache per ore, quindi un browser puo avere l'HTML nuovo con un
+// js/i18n.js vecchio. Ogni riferimento a CSS/JS (nelle pagine e negli import tra moduli) porta ?v=<hash del contenuto
+// di css/ e js/>: quando un file cambia cambia l'hash, quindi l'URL, e il browser lo riscarica. Stessa origine, quindi
+// la CSP (script-src 'self'; style-src 'self') non cambia. L'hash ignora i ?v= gia scritti, cosi e stabile.
+const ASSET_FILES = ["css", "js"].flatMap((d) => readdirSync(new URL(d + "/", root)).filter((f) => /\.(css|js)$/.test(f)).sort().map((f) => d + "/" + f));
+const stripVersion = (s) => s.replace(/(\.(?:css|js))\?v=[0-9a-f]+/g, "$1");
+const ASSET_VERSION = createHash("sha256").update(ASSET_FILES.map((f) => f + "\n" + stripVersion(readFileSync(new URL(f, root), "utf8"))).join("\n")).digest("hex").slice(0, 10);
+/** Pagina HTML: ?v= su script, fogli di stile e modulepreload locali (anche con ../). */
+function withAssetVersions(html) {
+  return html.replace(/\b(href|src)="((?:\.\.\/)?(?:css|js)\/[^"]+?\.(?:css|js))(?:\?v=[0-9a-f]+)?"/g, '$1="$2?v=' + ASSET_VERSION + '"');
+}
+/** Modulo JS: ?v= sugli import statici e dinamici relativi. */
+function withImportVersions(js) {
+  return js.replace(/(\bfrom\s*|\bimport\s*\(\s*)(["'])(\.\.?\/[^"'?]+\.js)(?:\?v=[0-9a-f]+)?\2/g, '$1$2$3?v=' + ASSET_VERSION + '$2');
+}
+
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const attr = (s) => esc(s).replace(/"/g, "&quot;").replace(/>/g, "&gt;");
 
@@ -127,14 +145,15 @@ function sitemap() {
 }
 
 const src = readFileSync(new URL("index.html", root), "utf8");
-const index = withStaticList(translate(src, "it", false), "it", "");
-const outputs = [["index.html", index], ...LANGS.map((l) => [l.code + "/index.html", langPage(index, l.code)]), ["sitemap.xml", sitemap()]];
+const index = withAssetVersions(withStaticList(translate(src, "it", false), "it", ""));
+const outputs = [["index.html", index], ...LANGS.map((l) => [l.code + "/index.html", langPage(index, l.code)]), ["sitemap.xml", sitemap()],
+  ...ASSET_FILES.filter((f) => f.startsWith("js/")).map((f) => [f, withImportVersions(readFileSync(new URL(f, root), "utf8"))])];
 setLang("it");
 
 const stale = outputs.filter(([f, s]) => { const u = new URL(f, root); return !existsSync(u) || readFileSync(u, "utf8") !== s; }).map(([f]) => f);
 if (process.argv.includes("--check")) {
   if (stale.length) { console.error("non allineati a js/i18n.js: " + stale.join(", ") + ". Esegui node tools/sync-i18n.mjs"); process.exit(1); }
-  console.log("index.html, pagine per lingua e sitemap: tutto allineato");
+  console.log("index.html, pagine per lingua, sitemap e versioni ?v= dei moduli: tutto allineato");
 } else {
   for (const [f, s] of outputs) { const u = new URL(f, root); mkdirSync(new URL(".", u), { recursive: true }); writeFileSync(u, s); }
   console.log(stale.length ? "aggiornati: " + stale.join(", ") : "gia allineato");

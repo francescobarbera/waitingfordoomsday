@@ -1,7 +1,7 @@
-import { TITLES, META, titleName } from "./data.js";
-import { t, LANG, LANGS, setLang, langTag } from "./i18n.js";
-import { percent, remainingMinutes, missed, splitMinutes } from "./plan.js";
-import { load, save, clear, saveLang } from "./storage.js";
+import { TITLES, META, titleName } from "./data.js?v=7537ecdb02";
+import { t, LANG, LANGS, setLang, langTag } from "./i18n.js?v=7537ecdb02";
+import { percent, remainingMinutes, missed, splitMinutes } from "./plan.js?v=7537ecdb02";
+import { load, save, clear, saveLang } from "./storage.js?v=7537ecdb02";
 
 const $ = (id) => document.getElementById(id);
 const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -9,7 +9,7 @@ const reduced = () => reducedMq.matches;
 
 // la card (canvas) si carica solo quando serve
 let cardModPromise = null;
-const loadCard = () => (cardModPromise ||= import("./card.js"));
+const loadCard = () => (cardModPromise ||= import("./card.js?v=7537ecdb02"));
 const FORMATS = { post: { w: 1080, h: 1350 }, story: { w: 1080, h: 1920 }, badge: { w: 1080, h: 1080 } };
 
 // Percorsi relativi a questo modulo: valgono sia per / sia per le pagine per lingua (/en/, /de/, ...).

@@ -72,6 +72,35 @@ function seoBlock(code, fixed) {
   return "<!-- seo: generato da tools/sync-i18n.mjs -->\n  " + lines.join("\n  ") + "\n  <!-- /seo -->";
 }
 
+
+// Lista statica: le righe dei titoli sono gia nell'HTML, cosi il primo paint ha la lista completa e la sezione
+// "Cosa ti sei perso" non salta quando parte js/main.js (che poi ricostruisce le righe identiche). Stesso markup di buildRow().
+const CHECK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square"></path></svg>';
+function splitMin(min) { return { h: Math.floor(min / 60), m: Math.round(min % 60) }; }
+function runtimeText(title) {
+  const { h: hh, m } = splitMin(title.runtime);
+  const series = title.type === "serie";
+  const f = (k, v) => t(k).replace(/\{(\w+)\}/g, (_, n) => v[n]);
+  if (hh && m) return f(series ? "runtime.series" : "runtime.film", { h: hh, m: String(m).padStart(2, "0") });
+  if (hh) return f(series ? "runtime.seriesHours" : "runtime.filmHours", { h: hh });
+  return f("runtime.filmMin", { m });
+}
+function staticList(code, prefix) {
+  setLang(code);
+  const rows = TITLES.slice().sort((a, b) => a.order - b.order).map((title, i) => {
+    const nm = esc(titleName(title, code));
+    const img = '<img class="row__img" src="' + prefix + 'assets/posters/sm/' + title.poster + '" srcset="' + prefix + 'assets/posters/sm/' + title.poster + ' 216w, ' + prefix + 'assets/posters/' + title.poster + ' 342w" sizes="4.5rem" width="216" height="324" alt="" loading="' + (i < 6 ? "eager" : "lazy") + '" decoding="async" draggable="false">';
+    return '<li class="row" data-id="' + title.id + '" data-state="unseen"><button type="button" class="row__btn" aria-pressed="false"><span class="row__num" aria-hidden="true">' + (i + 1) + '</span><span class="row__poster" aria-hidden="true">' + img + '<span class="row__fallback">' + nm + '</span><span class="row__stamp">' + CHECK + '</span></span><span class="row__body"><span class="row__title">' + nm + '</span><span class="row__meta"><span>' + title.year + '</span><span class="row__dot" aria-hidden="true">·</span><span>' + esc(runtimeText(title)) + '</span></span></span><span class="row__status" aria-hidden="true"><span class="row__check">' + CHECK + '</span><span class="row__status-text">' + esc(t("row.toSee")) + '</span></span></button></li>';
+  });
+  return { list: '<ol class="list" id="list">\n          ' + rows.join("\n          ") + '\n        </ol>', count: t("list.count", { seen: 0, total: TITLES.length }) };
+}
+function withStaticList(html, code, prefix) {
+  const { list, count } = staticList(code, prefix);
+  return html
+    .replace(/<ol class="list" id="list">(?:<\/ol>|[\s\S]*?<\/ol>)/, () => list)
+    .replace(/(<p class="count" id="count" role="status">)[^<]*(<\/p>)/, (m, a, b) => a + esc(count) + b);
+}
+
 /** Testo statico (data-i18n), aria-label (data-i18n-aria) e blocco SEO nella lingua code. */
 function translate(html, code, fixed) {
   setLang(code);
@@ -84,7 +113,7 @@ function translate(html, code, fixed) {
 
 /** Pagina per lingua: lingua fissata, pulsante della lingua premuto, percorsi relativi alla cartella superiore. */
 function langPage(html, code) {
-  return translate(html, code, true)
+  return withStaticList(translate(html, code, true), code, "../")
     .replace(/<html lang="[^"]*"[^>]*>/, '<html lang="' + langTag() + '" data-lang="' + code + '">')
     .replace(/(<button\b[^>]*\bdata-lang="([a-z]+)"[^>]*\baria-pressed=")(true|false)"/g, (m, pre, c) => pre + (c === code) + '"')
     .replace(/\b(href|src)="(css|js|fonts|assets)\//g, '$1="../$2/');
@@ -98,7 +127,7 @@ function sitemap() {
 }
 
 const src = readFileSync(new URL("index.html", root), "utf8");
-const index = translate(src, "it", false);
+const index = withStaticList(translate(src, "it", false), "it", "");
 const outputs = [["index.html", index], ...LANGS.map((l) => [l.code + "/index.html", langPage(index, l.code)]), ["sitemap.xml", sitemap()]];
 setLang("it");
 

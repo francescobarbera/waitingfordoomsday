@@ -1,10 +1,10 @@
-"""Screenshot in una cartella (default /workspace/adventures-shots), prefisso r5-.
+"""Screenshot in una cartella (default /workspace/waitingfordoomsday-shots), prefisso r5-.
 Uso: python3 tools/shots.py [cartella]"""
 import functools, http.server, json, os, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = sys.argv[1] if len(sys.argv) > 1 else "/workspace/adventures-shots"
+OUT = sys.argv[1] if len(sys.argv) > 1 else "/workspace/waitingfordoomsday-shots"
 os.makedirs(OUT, exist_ok=True)
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass

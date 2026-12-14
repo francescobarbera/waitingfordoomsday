@@ -94,6 +94,10 @@ with sync_playwright() as p:
     check("nessun host esterno", pg.hosts == {URL.split('/')[2]}, pg.hosts)
     check("nessun errore/avviso in console (CSP inclusa)", not pg.problems, pg.problems)
     check("tutti i pulsanti hanno un nome accessibile", pg.evaluate("[...document.querySelectorAll('button')].filter(b => !(b.getAttribute('aria-label') || b.textContent.trim())).length") == 0)
+    check("lingue: il nome accessibile contiene il codice visibile", pg.evaluate("[...document.querySelectorAll('.langbar__btn')].every(b => b.getAttribute('aria-label').includes(b.textContent.trim()))"))
+    check("un solo h1, dentro <main>; titoli senza salti", pg.evaluate("document.querySelectorAll('h1').length === 1 && !!document.querySelector('main h1')") and pg.evaluate("(() => { let prev = 0; for (const h of document.querySelectorAll('h1,h2,h3,h4')) { if (h.closest('[hidden]')) continue; const n = +h.tagName[1]; if (n > prev + 1) return false; prev = n; } return true })()"))
+    ratios = pg.evaluate("[...document.querySelectorAll('#missed-list .miss__img')].map(i => { const r = i.getBoundingClientRect(); return Math.round(r.height / r.width * 100) / 100 })")
+    check("'Cosa ti sei perso': locandine in proporzione 2:3 (non stirate)", ratios and all(abs(x - 1.5) < 0.05 for x in ratios), ratios[:3])
 
     pg.evaluate("window.scrollTo(0, 1500)"); pg.wait_for_timeout(300)
     check("scorrendo, l'intestazione resta in alto con Condividi", pg.evaluate("Math.round(document.querySelector('.site-head').getBoundingClientRect().top)") == 0 and pg.locator("#open-share").is_visible() and pg.evaluate("document.querySelector('.hud') === null"))

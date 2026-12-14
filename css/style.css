@@ -173,7 +173,7 @@ h3 { font-size: var(--text-lg); font-weight: 800; }
 .missed__list { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-4); }
 .miss { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .9rem; padding-bottom: var(--space-4); border-bottom: 1px solid var(--color-border); }
 .miss:last-child { border-bottom: 0; }
-.miss__img { width: 4.5rem; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--radius-sm); box-shadow: 0 0 0 1px var(--color-border-strong); display: block; }
+.miss__img { width: 4.5rem; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--radius-sm); box-shadow: 0 0 0 1px var(--color-border-strong); display: block; }
 .miss__title { font-size: 1rem; font-weight: 800; letter-spacing: .02em; }
 .miss__meta { margin-top: .15rem; font-size: var(--text-xs); color: var(--color-text-muted); }
 .miss__text { margin-top: .4rem; line-height: 1.45; }

@@ -50,7 +50,7 @@ function h(tag, attrs, ...children) {
 const persist = () => save(state);
 const name = (title) => titleName(title, LANG);
 const recapText = (title) => (title.text[LANG] || title.text.it).recap;
-const BG_SELECTOR = ".site-head, .hero, #main, .site-footer";
+const BG_SELECTOR = ".site-head, #main, .site-footer";
 const setBackgroundInert = (on) => { for (const el of document.querySelectorAll(BG_SELECTOR)) el.toggleAttribute("inert", on); };
 
 /** "1 h 44 min" (le serie: "Serie · 4 h 51 min") */

@@ -3,8 +3,7 @@
 
 import { t } from "./i18n.js";
 
-// Dominio del sito: non esiste ancora. Se un giorno c'e, scriverlo qui (es. "prontoperdoomsday.it"):
-// comparira nella riga di invito della card post. Vuoto = riga nascosta.
+// Dominio del sito: compare nella riga di invito della card post. Vuoto = riga nascosta.
 export const SITE_DOMAIN = "waitingfordoomsday.help";
 
 export const FORMATS = {

@@ -9,7 +9,7 @@ Nessun framework, nessuna build, nessuna dipendenza a runtime: HTML + CSS + modu
 ## Avvio in locale
 
 ```bash
-cd adventures
+cd waitingfordoomsday
 python3 -m http.server 8000     # poi http://localhost:8000
 ```
 
@@ -60,7 +60,7 @@ Scaricate da TMDB (themoviedb.org) a 342 px e salvate come WebP in `assets/poste
 ```bash
 node --test tests/*.test.mjs    # logica, dati, durate, locandine, i18n, scelta lingua (Node 20+)
 python3 tests/e2e.py            # end-to-end (serve playwright, Pillow e Chrome)
-python3 tools/shots.py          # screenshot in /workspace/adventures-shots
+python3 tools/shots.py          # screenshot in /workspace/waitingfordoomsday-shots
 ```
 
 ## Disclaimer

@@ -54,9 +54,9 @@ test("titoli: riassunti in tutte le lingue, 2-3 frasi, al massimo 240 caratteri;
 
 /* js/boot.js: scelta della lingua prima del primo paint */
 function boot({ languages, language, saved }) {
-  const html = { lang: "it", className: "" };
+  const html = { lang: "it", className: "", getAttribute: () => null };
   const ctx = {
-    window: { localStorage: { getItem: (k) => (k === "adventures:lang" ? saved ?? null : null) } },
+    window: { localStorage: { getItem: (k) => (k === "waitingfordoomsday:lang" ? saved ?? null : null), setItem() {}, removeItem() {} } },
     navigator: { languages, language },
     document: { documentElement: html },
   };

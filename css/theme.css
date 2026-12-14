@@ -6,7 +6,13 @@
   sempre le variabili giuste.
 */
 
+/* Ripiego metrico per Source Sans 3 (font di sistema con le stesse proporzioni): finche il woff2 non e arrivato
+   il testo occupa gia lo stesso spazio, cosi lo scambio di font non sposta la pagina (CLS). */
+@font-face { font-family: "Source Sans 3 Fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica"); ascent-override: 109.2%; descent-override: 42.7%; line-gap-override: 0%; size-adjust: 93.8%; }
+
 :root {
+  --font-body: "Source Sans 3", "Source Sans 3 Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+
   /* alias del vecchio tema neutro -> token del designer */
   --bg: var(--color-bg);
   --bg-elevated: var(--color-surface);

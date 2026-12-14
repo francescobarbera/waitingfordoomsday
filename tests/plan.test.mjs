@@ -31,6 +31,7 @@ test("locandine: un file per titolo, registrato nel manifest con la fonte", () =
   for (const t of TITLES) {
     assert.ok(t.poster, t.id + " senza poster");
     assert.ok(existsSync(new URL(t.poster, dir)), t.id + " file mancante");
+    assert.ok(existsSync(new URL("sm/" + t.poster, dir)), t.id + " versione piccola mancante (python3 tools/posters-sm.py)");
     assert.equal(manifest[t.id].file, t.poster, t.id);
     assert.match(manifest[t.id].source, /^https:\/\/www\.themoviedb\.org\//, t.id);
   }

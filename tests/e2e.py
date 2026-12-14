@@ -27,12 +27,12 @@ def check(name, cond, extra=""):
 def hm(minutes):
     return minutes // 60, minutes % 60
 
-def new_page(b, locale="it-IT", w=390, h=844, reduced=True, init=None, langs=None, seen=None, lang=None):
+def new_page(b, locale="it-IT", w=390, h=844, reduced=True, init=None, langs=None, seen=None, lang=None, path=""):
     ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, is_mobile=True, has_touch=True, locale=locale,
                         reduced_motion="reduce" if reduced else "no-preference", accept_downloads=True)
     if langs: ctx.add_init_script("Object.defineProperty(navigator,'languages',{get:()=>%s})" % langs)
-    if seen is not None: ctx.add_init_script("if(!localStorage.getItem('adventures:v1')) localStorage.setItem('adventures:v1', %s)" % json.dumps(json.dumps({"seen": seen})))
-    if lang: ctx.add_init_script("localStorage.setItem('adventures:lang', %s)" % json.dumps(lang))
+    if seen is not None: ctx.add_init_script("if(!localStorage.getItem('waitingfordoomsday:v1')) localStorage.setItem('waitingfordoomsday:v1', %s)" % json.dumps(json.dumps({"seen": seen})))
+    if lang: ctx.add_init_script("localStorage.setItem('waitingfordoomsday:lang', %s)" % json.dumps(lang))
     if init: ctx.add_init_script(init)
     pg = ctx.new_page()
     pg.problems = []
@@ -40,7 +40,7 @@ def new_page(b, locale="it-IT", w=390, h=844, reduced=True, init=None, langs=Non
     pg.on("console", lambda m: pg.problems.append(m.text) if m.type in ("error", "warning") else None)
     pg.on("pageerror", lambda e: pg.problems.append("PAGEERR " + str(e)))
     pg.on("request", lambda r: pg.hosts.add(r.url.split("/")[2]) if r.url.startswith("http") else None)
-    pg.goto(URL)
+    pg.goto(URL + path)
     pg.wait_for_selector("#list .row")
     pg.wait_for_timeout(250)
     return pg
@@ -94,6 +94,10 @@ with sync_playwright() as p:
     check("nessun host esterno", pg.hosts == {URL.split('/')[2]}, pg.hosts)
     check("nessun errore/avviso in console (CSP inclusa)", not pg.problems, pg.problems)
     check("tutti i pulsanti hanno un nome accessibile", pg.evaluate("[...document.querySelectorAll('button')].filter(b => !(b.getAttribute('aria-label') || b.textContent.trim())).length") == 0)
+    check("lingue: il nome accessibile comincia con il codice visibile (IT Italiano, ...)", pg.evaluate("[...document.querySelectorAll('.langbar__btn')].every(b => !b.hasAttribute('aria-label') && b.textContent.startsWith(b.dataset.lang.toUpperCase() + ' ') && b.querySelector('.sr-only').textContent.trim().length > 3)"))
+    check("un solo h1, dentro <main>; titoli senza salti", pg.evaluate("document.querySelectorAll('h1').length === 1 && !!document.querySelector('main h1')") and pg.evaluate("(() => { let prev = 0; for (const h of document.querySelectorAll('h1,h2,h3,h4')) { if (h.closest('[hidden]')) continue; const n = +h.tagName[1]; if (n > prev + 1) return false; prev = n; } return true })()"))
+    ratios = pg.evaluate("[...document.querySelectorAll('#missed-list .miss__img')].map(i => { const r = i.getBoundingClientRect(); return Math.round(r.height / r.width * 100) / 100 })")
+    check("'Cosa ti sei perso': locandine in proporzione 2:3 (non stirate)", ratios and all(abs(x - 1.5) < 0.05 for x in ratios), ratios[:3])
 
     pg.evaluate("window.scrollTo(0, 1500)"); pg.wait_for_timeout(300)
     check("scorrendo, l'intestazione resta in alto con Condividi", pg.evaluate("Math.round(document.querySelector('.site-head').getBoundingClientRect().top)") == 0 and pg.locator("#open-share").is_visible() and pg.evaluate("document.querySelector('.hud') === null"))
@@ -108,7 +112,7 @@ with sync_playwright() as p:
     check("progresso semplice: 1/19 = 5%", pct(pg) == 5, pct(pg))
     h, m = hm(TOTAL - RT["xmen"])
     check("la barra scala la durata del titolo visto", dock(pg).lower() == "ti mancano %d ore e %d min" % (h, m), dock(pg))
-    check("stato salvato in localStorage", "xmen" in pg.evaluate("JSON.parse(localStorage.getItem('adventures:v1')).seen"))
+    check("stato salvato in localStorage", "xmen" in pg.evaluate("JSON.parse(localStorage.getItem('waitingfordoomsday:v1')).seen"))
     pg.reload(); pg.wait_for_selector("#list .row"); pg.wait_for_timeout(200)
     check("dopo il ricaricamento il visto resta", seen_ids(pg) == ["xmen"])
     tap(pg, 0)
@@ -226,6 +230,32 @@ with sync_playwright() as p:
         pl.keyboard.press("Escape"); pl.wait_for_timeout(100)
     check("card EN e DE diverse (testo tradotto)", Image.open("/tmp/r4-card-en-story.png").tobytes() != Image.open("/tmp/r4-card-de-story.png").tobytes())
     pl.context.close()
+
+    # ---------- migrazione delle vecchie chiavi (adventures:*) ----------
+    legacy = "if(!sessionStorage.getItem('m')){sessionStorage.setItem('m','1');localStorage.setItem('adventures:v1',%s);localStorage.setItem('adventures:lang','de')}" % json.dumps(json.dumps({"seen": ["xmen", "x2"]}))
+    pm = new_page(b, init=legacy)
+    keys = pm.evaluate("[localStorage.getItem('adventures:v1'), localStorage.getItem('adventures:lang'), localStorage.getItem('waitingfordoomsday:lang')]")
+    check("migrazione: i visti salvati con la chiave vecchia restano", seen_ids(pm) == ["xmen", "x2"], seen_ids(pm))
+    check("migrazione: lingua migrata (de) e chiavi vecchie cancellate", pm.evaluate("document.documentElement.lang") == "de" and keys == [None, None, "de"], keys)
+    pm.reload(); pm.wait_for_selector("#list .row"); pm.wait_for_timeout(200)
+    check("migrazione: dopo il ricaricamento i dati restano", seen_ids(pm) == ["xmen", "x2"])
+    pm.context.close()
+
+    # ---------- pagine per lingua (/de/, /fr/, ...) ----------
+    pd = new_page(b, locale="it-IT", path="de/", init="if(!sessionStorage.getItem('l')){sessionStorage.setItem('l','1');localStorage.setItem('waitingfordoomsday:lang','fr')}")
+    check("/de/: lingua fissata dall'URL (vince sulla scelta salvata e sul browser)", pd.evaluate("document.documentElement.lang") == "de" and "lang-pending" not in pd.evaluate("document.documentElement.className"))
+    check("/de/: testi, titolo e lista in tedesco", pd.inner_text("#missed-h").lower() == "was du verpasst hast" and pd.title().startswith("Bereit") and len(seen_ids(pd)) == 0 and pd.locator("#list .row").count() == len(IDS))
+    pd.evaluate("window.scrollTo(0, document.body.scrollHeight)"); pd.wait_for_timeout(400); pd.evaluate("window.scrollTo(0, 0)")
+    pd.wait_for_function("[...document.querySelectorAll('.row__img')].slice(0, 6).every(i => i.complete && i.naturalWidth > 0)", timeout=10000)
+    check("/de/: locandine caricate con i percorsi relativi", pd.evaluate("[...document.querySelectorAll('.row__img')].slice(0, 6).every(i => i.naturalWidth > 0)"))
+    tap(pd, 0)
+    check("/de/: lo stato visto e lo stesso del resto del sito", "xmen" in pd.evaluate("JSON.parse(localStorage.getItem('waitingfordoomsday:v1')).seen"))
+    with pd.expect_navigation():
+        pd.click(".langbar__btn[data-lang=es]")
+    pd.wait_for_selector("#list .row")
+    check("/de/ -> ES apre /es/ e salva la lingua", pd.url.endswith("/es/") and pd.evaluate("document.documentElement.lang") == "es" and pd.evaluate("localStorage.getItem('waitingfordoomsday:lang')") == "es" and seen_ids(pd)[:1] == ["xmen"], [pd.url, pd.evaluate("document.documentElement.lang"), pd.evaluate("localStorage.getItem('waitingfordoomsday:lang')"), seen_ids(pd)])
+    check("pagine per lingua: nessun errore in console", not pd.problems, pd.problems)
+    pd.context.close()
     b.close()
 
 bad = [n for ok, n in results if not ok]

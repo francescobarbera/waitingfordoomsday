@@ -1,0 +1,4 @@
+Contact: https://github.com/francescobarbera/waitingfordoomsday/security/advisories/new
+Expires: 2027-12-14T14:00:00.000Z
+Preferred-Languages: it, en
+Canonical: https://waitingfordoomsday.help/.well-known/security.txt

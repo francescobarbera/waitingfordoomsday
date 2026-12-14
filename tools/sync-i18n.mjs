@@ -22,7 +22,9 @@ function jsonLd(code, url) {
   const items = TITLES.slice().sort((a, b) => a.order - b.order).map((x, i) => ({
     "@type": "ListItem", position: i + 1,
     item: x.type === "serie"
-      ? { "@type": "TVSeason", name: titleName(x, code), datePublished: String(x.year), partOfSeries: { "@type": "TVSeries", name: x.title.replace(/\s*\(.*\)$/, "") } }
+      ? (/\(season \d+\)$/i.test(x.title)
+        ? { "@type": "TVSeason", name: titleName(x, code), datePublished: String(x.year), partOfSeries: { "@type": "TVSeries", name: x.title.replace(/\s*\(.*\)$/, "") } }
+        : { "@type": "TVSeries", name: titleName(x, code), datePublished: String(x.year) })
       : { "@type": "Movie", name: titleName(x, code), datePublished: String(x.year), duration: "PT" + x.runtime + "M" },
   }));
   const data = {

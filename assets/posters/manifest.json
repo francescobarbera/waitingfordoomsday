@@ -178,5 +178,15 @@
    342,
    513
   ]
+ },
+ "visionquest": {
+  "title": "VisionQuest (TV Series 2026) — The Movie Database (TMDB)",
+  "file": "visionquest.webp",
+  "source": "https://www.themoviedb.org/tv/213375-vision-quest",
+  "image": "https://image.tmdb.org/t/p/w500/6j60tGRAjBmWRPTOEwhW6oRbPMP.jpg",
+  "size": [
+   342,
+   513
+  ]
  }
 }

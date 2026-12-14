@@ -8,11 +8,11 @@ import { percent, remainingMinutes, missed, splitMinutes } from "../js/plan.js";
 const st = (...ids) => ({ seen: new Set(ids) });
 const TOTAL = TITLES.reduce((s, t) => s + t.runtime, 0);
 
-test("dati: 18 titoli, id unici, durate positive, ordine di visione 1..18", () => {
-  assert.equal(TITLES.length, 18);
+test("dati: 19 titoli, id unici, durate positive, ordine di visione 1..19", () => {
+  assert.equal(TITLES.length, 19);
   assert.equal(new Set(TITLES.map((t) => t.id)).size, TITLES.length);
   for (const t of TITLES) assert.ok(t.runtime > 0, t.id);
-  assert.deepEqual(TITLES.map((t) => t.order).sort((a, b) => a - b), Array.from({ length: 18 }, (_, i) => i + 1));
+  assert.deepEqual(TITLES.map((t) => t.order).sort((a, b) => a - b), Array.from({ length: 19 }, (_, i) => i + 1));
 });
 
 test("durate: valori verificati su Wikipedia (EN), Loki = somma degli episodi", () => {
@@ -20,9 +20,9 @@ test("durate: valori verificati su Wikipedia (EN), Loki = somma degli episodi", 
   assert.deepEqual(rt, {
     xmen: 104, x2: 133, firstavenger: 124, avengers: 143, civilwar: 147, infinitywar: 149, endgame: 181,
     loki1: 291, shangchi: 132, nwh: 148, dsmm: 126, wakandaforever: 161, loki2: 307, dw: 128, bnw: 118,
-    thunderbolts: 127, ff: 114, bnd: 145,
+    thunderbolts: 127, ff: 114, bnd: 145, visionquest: 451,
   });
-  assert.equal(TOTAL, 2778);
+  assert.equal(TOTAL, 3229);
 });
 
 test("locandine: un file per titolo, registrato nel manifest con la fonte", () => {
@@ -38,30 +38,30 @@ test("locandine: un file per titolo, registrato nel manifest con la fonte", () =
   assert.equal(new Set(TITLES.map((t) => t.poster)).size, TITLES.length, "poster duplicati");
 });
 
-test("progresso semplice: visti / 18, arrotondato per difetto, 100 solo con tutto visto", () => {
+test("progresso semplice: visti / 19, arrotondato per difetto, 100 solo con tutto visto", () => {
   assert.equal(percent(TITLES, st()), 0);
   assert.equal(percent(TITLES, st(...TITLES.map((t) => t.id))), 100);
-  assert.equal(percent(TITLES, st("xmen")), 5);            // 5,55 -> 5
-  assert.equal(percent(TITLES, st("xmen", "x2", "avengers", "endgame", "loki1", "nwh", "dw")), 38); // 7/18 = 38,9
+  assert.equal(percent(TITLES, st("xmen")), 5);            // 5,26 -> 5
+  assert.equal(percent(TITLES, st("xmen", "x2", "avengers", "endgame", "loki1", "nwh", "dw")), 36); // 7/19 = 36,8
   const allButOne = TITLES.slice(1).map((t) => t.id);
-  assert.equal(percent(TITLES, st(...allButOne)), 94);      // 17/18 = 94,4 -> 94, non 100
+  assert.equal(percent(TITLES, st(...allButOne)), 94);      // 18/19 = 94,7 -> 94, non 100
 });
 
 test("ore che mancano: somma delle durate di tutti i titoli non visti, niente saltato", () => {
-  assert.equal(remainingMinutes(TITLES, st()), 2778);
+  assert.equal(remainingMinutes(TITLES, st()), 3229);
   assert.equal(remainingMinutes(TITLES, st(...TITLES.map((t) => t.id))), 0);
-  assert.equal(remainingMinutes(TITLES, st("xmen")), 2778 - 104);
-  assert.equal(remainingMinutes(TITLES, st("loki1")), 2778 - 291);
+  assert.equal(remainingMinutes(TITLES, st("xmen")), 3229 - 104);
+  assert.equal(remainingMinutes(TITLES, st("loki1")), 3229 - 291);
   // anche i titoli prima considerati "utili" (Civil War, Brand New Day) contano
-  assert.equal(remainingMinutes(TITLES, st("civilwar", "bnd")), 2778 - 147 - 145);
+  assert.equal(remainingMinutes(TITLES, st("civilwar", "bnd")), 3229 - 147 - 145);
   assert.deepEqual(splitMinutes(1650), { h: 27, m: 30 });
   assert.deepEqual(splitMinutes(45), { h: 0, m: 45 });
 });
 
 test("cosa ti sei perso: i titoli non visti, nell'ordine di visione", () => {
-  assert.equal(missed(TITLES, st()).length, 18);
+  assert.equal(missed(TITLES, st()).length, 19);
   const m = missed(TITLES, st("x2", "endgame"));
-  assert.equal(m.length, 16);
+  assert.equal(m.length, 17);
   assert.ok(!m.some((t) => t.id === "x2" || t.id === "endgame"));
   for (let i = 1; i < m.length; i++) assert.ok(m[i - 1].order < m[i].order);
   assert.equal(missed(TITLES, st(...TITLES.map((t) => t.id))).length, 0);

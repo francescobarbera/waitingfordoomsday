@@ -11,7 +11,7 @@ export const I18N = {
     },
     "skip": "Vai al contenuto",
     "brand": "Pronto per Doomsday",
-    "badgeFan": "Progetto di fan",
+    "badgeFan": "Fan project",
     "noscript": "Questo sito ha bisogno di JavaScript per funzionare.",
     "hero": {
       "titlePre": "Sei pronto per",
@@ -34,7 +34,7 @@ export const I18N = {
       "scoreText": "Sei pronto al {n}%",
       "format": "Formato",
       "formatPost": "Post (1080×1350)",
-      "formatStory": "Storia (1080×1920)",
+      "formatStory": "Story (1080×1920)",
       "downloadSize": "Scarica {w}×{h}",
       "share": "Condividi",
       "shareFailed": "Condivisione non riuscita: scarica l'immagine e condividila a mano.",
@@ -63,8 +63,8 @@ export const I18N = {
       "leftSuffix": "da guardare"
     },
     "footer": {
-      "fanNote": "Progetto di fan, non affiliato a Marvel né a Disney.",
-      "disclaimer": "Sito non ufficiale, non approvato da Marvel Studios o The Walt Disney Company. Marvel, Avengers e i titoli citati sono marchi dei rispettivi proprietari. Le locandine appartengono ai rispettivi titolari e sono usate solo a scopo illustrativo.",
+      "fanNote": "Fan project, not affiliated with Marvel or Disney.",
+      "disclaimer": "Unofficial fan site, not endorsed by Marvel Studios or The Walt Disney Company. Marvel, Avengers and the titles mentioned are trademarks of their respective owners. Posters belong to their respective owners and are used for illustration only.",
       "sources": "Durate verificate il {date} su Wikipedia. Locandine da TMDB."
     },
     "lang": {
@@ -203,7 +203,7 @@ export const I18N = {
     },
     "skip": "Saltar al contenido",
     "brand": "Listo para Doomsday",
-    "badgeFan": "Proyecto de fans",
+    "badgeFan": "Fan project",
     "noscript": "Este sitio necesita JavaScript para funcionar.",
     "lang": {
       "label": "Idioma"
@@ -229,7 +229,7 @@ export const I18N = {
       "scoreText": "Estás listo al {n}%",
       "format": "Formato",
       "formatPost": "Publicación (1080×1350)",
-      "formatStory": "Historia (1080×1920)",
+      "formatStory": "Story (1080×1920)",
       "downloadSize": "Descargar {w}×{h}",
       "share": "Compartir",
       "shareFailed": "No se pudo compartir: descarga la imagen y compártela a mano.",
@@ -258,8 +258,8 @@ export const I18N = {
       "leftSuffix": "por ver"
     },
     "footer": {
-      "fanNote": "Proyecto de fans, sin afiliación con Marvel ni Disney.",
-      "disclaimer": "Sitio no oficial, no aprobado por Marvel Studios ni The Walt Disney Company. Marvel, Avengers y los títulos citados son marcas de sus respectivos propietarios. Los pósters pertenecen a sus respectivos titulares y se usan solo como ilustración.",
+      "fanNote": "Fan project, not affiliated with Marvel or Disney.",
+      "disclaimer": "Unofficial fan site, not endorsed by Marvel Studios or The Walt Disney Company. Marvel, Avengers and the titles mentioned are trademarks of their respective owners. Posters belong to their respective owners and are used for illustration only.",
       "sources": "Duraciones comprobadas el {date} en Wikipedia. Pósters de TMDB."
     },
     "sheet": {
@@ -299,7 +299,7 @@ export const I18N = {
     },
     "skip": "Aller au contenu",
     "brand": "Prêt pour Doomsday",
-    "badgeFan": "Projet de fans",
+    "badgeFan": "Fan project",
     "noscript": "Ce site a besoin de JavaScript pour fonctionner.",
     "lang": {
       "label": "Langue"
@@ -354,8 +354,8 @@ export const I18N = {
       "leftSuffix": "à voir"
     },
     "footer": {
-      "fanNote": "Projet de fans, non affilié à Marvel ni à Disney.",
-      "disclaimer": "Site non officiel, non approuvé par Marvel Studios ni par The Walt Disney Company. Marvel, Avengers et les titres cités sont des marques de leurs propriétaires respectifs. Les affiches appartiennent à leurs titulaires respectifs et ne servent qu'à illustrer.",
+      "fanNote": "Fan project, not affiliated with Marvel or Disney.",
+      "disclaimer": "Unofficial fan site, not endorsed by Marvel Studios or The Walt Disney Company. Marvel, Avengers and the titles mentioned are trademarks of their respective owners. Posters belong to their respective owners and are used for illustration only.",
       "sources": "Durées vérifiées le {date} sur Wikipédia. Affiches : TMDB."
     },
     "sheet": {
@@ -395,7 +395,7 @@ export const I18N = {
     },
     "skip": "Zum Inhalt springen",
     "brand": "Bereit für Doomsday",
-    "badgeFan": "Fan-Projekt",
+    "badgeFan": "Fan project",
     "noscript": "Diese Seite braucht JavaScript, um zu funktionieren.",
     "lang": {
       "label": "Sprache"
@@ -415,7 +415,7 @@ export const I18N = {
       "allSeen": "Du hast alles gesehen: du bist bereit!"
     },
     "ready": {
-      "meterLabel": "Bereit zu",
+      "meterLabel": "Du bist bereit zu",
       "meterValue": "{n} Prozent",
       "meterName": "Bereitschaft für Avengers: Doomsday",
       "scoreText": "Du bist zu {n} % bereit",
@@ -450,8 +450,8 @@ export const I18N = {
       "leftSuffix": "noch anzusehen"
     },
     "footer": {
-      "fanNote": "Fan-Projekt, nicht mit Marvel oder Disney verbunden.",
-      "disclaimer": "Inoffizielle Fanseite, nicht von Marvel Studios oder The Walt Disney Company genehmigt. Marvel, Avengers und die genannten Titel sind Marken ihrer jeweiligen Inhaber. Die Poster gehören ihren jeweiligen Rechteinhabern und dienen nur der Illustration.",
+      "fanNote": "Fan project, not affiliated with Marvel or Disney.",
+      "disclaimer": "Unofficial fan site, not endorsed by Marvel Studios or The Walt Disney Company. Marvel, Avengers and the titles mentioned are trademarks of their respective owners. Posters belong to their respective owners and are used for illustration only.",
       "sources": "Laufzeiten geprüft am {date} auf Wikipedia. Poster von TMDB."
     },
     "sheet": {
@@ -491,7 +491,7 @@ export const I18N = {
     },
     "skip": "Pular para o conteúdo",
     "brand": "Pronto para Doomsday",
-    "badgeFan": "Projeto de fãs",
+    "badgeFan": "Fan project",
     "noscript": "Este site precisa de JavaScript para funcionar.",
     "lang": {
       "label": "Idioma"
@@ -511,7 +511,7 @@ export const I18N = {
       "allSeen": "Você viu tudo: está pronto!"
     },
     "ready": {
-      "meterLabel": "Pronto em",
+      "meterLabel": "Você está",
       "meterValue": "{n} por cento",
       "meterName": "Preparação para Vingadores: Doomsday",
       "scoreText": "Você está {n}% pronto",
@@ -523,7 +523,7 @@ export const I18N = {
       "shareFailed": "Não foi possível compartilhar: baixe a imagem e compartilhe manualmente.",
       "shareUnavailable": "Seu navegador não compartilha direto: baixe a imagem.",
       "cardAlt": "Prévia do cartão: estou {n}% pronto para Vingadores: Doomsday.",
-      "formatBadge": "Distintivo (1080×1080)"
+      "formatBadge": "Badge (1080×1080)"
     },
     "card": {
       "brand": "PRONTO PARA DOOMSDAY",
@@ -546,8 +546,8 @@ export const I18N = {
       "leftSuffix": "para assistir"
     },
     "footer": {
-      "fanNote": "Projeto de fãs, sem afiliação com a Marvel ou a Disney.",
-      "disclaimer": "Site não oficial, não aprovado pela Marvel Studios nem pela The Walt Disney Company. Marvel, Vingadores e os títulos citados são marcas de seus respectivos proprietários. Os pôsteres pertencem aos respectivos titulares e são usados apenas para ilustração.",
+      "fanNote": "Fan project, not affiliated with Marvel or Disney.",
+      "disclaimer": "Unofficial fan site, not endorsed by Marvel Studios or The Walt Disney Company. Marvel, Avengers and the titles mentioned are trademarks of their respective owners. Posters belong to their respective owners and are used for illustration only.",
       "sources": "Durações verificadas em {date} na Wikipédia. Pôsteres do TMDB."
     },
     "sheet": {

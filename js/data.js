@@ -5,7 +5,8 @@
 // names: titoli ufficiali localizzati solo dove differiscono dall'inglese (it, es, fr, de, pt). Fonte: collegamenti
 // interlingua di Wikipedia (it/es/fr/de/pt) verificati il 14 dicembre 2026; per il portoghese del Brasile i titoli
 // ufficiali di distribuzione dove Wikipedia usa quello inglese (vedi README, "Traduzioni da ricontrollare").
-// order: ordine di visione consigliato (= ordine di uscita).
+// order: ordine di visione consigliato (= ordine di uscita; VisionQuest in fondo, come nella lista ufficiale Disney+
+// "Countdown to Avengers: Doomsday").
 // text.<lingua>.recap: riassunto brevissimo, 2-3 frasi, scritto con parole nostre, senza spoiler su Doomsday.
 // poster: nome del file in assets/posters/ (vedi assets/posters/manifest.json per la fonte di ogni locandina).
 //
@@ -469,6 +470,33 @@ export const TITLES = [
       },
       "pt": {
             "recap": "Quatro anos depois de Sem Volta para Casa, ninguém se lembra de Peter Parker, e ele protege Nova York em segredo. Ele precisa recomeçar do zero, sozinho."
+      }
+    },
+  },
+  {
+    // VisionQuest (miniserie Disney+, 2026, 8 episodi): durata = somma degli 8 episodi su TMDB (56+48+54+51+48+57+65+72 = 451 min).
+    // Posizione: ultima, come nella lista ufficiale Disney+ "Countdown to Avengers: Doomsday" (VisionQuest dopo The Fantastic Four: First Steps).
+    id: "visionquest", title: "VisionQuest", year: 2026, type: "serie", runtime: 451, order: 19,
+    poster: "visionquest.webp",
+    names: {},
+    text: {
+      "it": {
+            "recap": "Vision, ricostruito e nascosto, cerca un nuovo senso e si confronta con le IA nella sua programmazione, tra cui Ultron. Una taglia sulla sua testa lo costringe a fuggire con Thomas, un ragazzo misterioso."
+      },
+      "en": {
+            "recap": "Vision, rebuilt and in hiding, searches for new meaning and consults the AI personas in his programming, including Ultron. A bounty on his head forces him on the run with Thomas, a mysterious boy."
+      },
+      "es": {
+            "recap": "Vision, reconstruido y escondido, busca un nuevo sentido y consulta a las IA de su programación, entre ellas Ultron. Una recompensa por su cabeza lo obliga a huir con Thomas, un chico misterioso."
+      },
+      "fr": {
+            "recap": "Vision, reconstruit et caché, cherche un nouveau sens et consulte les IA de sa programmation, dont Ultron. Une prime sur sa tête le force à fuir avec Thomas, un garçon mystérieux."
+      },
+      "de": {
+            "recap": "Vision, neu gebaut und untergetaucht, sucht nach einem neuen Sinn und befragt die KI-Personas in seiner Programmierung, darunter Ultron. Ein Kopfgeld auf ihn zwingt ihn, mit Thomas zu fliehen, einem geheimnisvollen Jungen."
+      },
+      "pt": {
+            "recap": "Vision, reconstruído e escondido, busca um novo sentido e consulta as IAs de sua programação, incluindo Ultron. Uma recompensa por sua cabeça o obriga a fugir com Thomas, um garoto misterioso."
       }
     },
   },

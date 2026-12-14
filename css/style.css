@@ -189,6 +189,9 @@ h3 { font-size: var(--text-lg); font-weight: 800; }
 .langbar__btn[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
 .langbar__btn:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .lang-pending [data-i18n] { visibility: hidden; }
+/* sotto la lista: invisibile finche js/main.js non l'ha costruita (vedi js/boot.js); se il JS non parte, riappare dopo 4 s */
+.list-pending #missed, .list-pending .site-footer { visibility: hidden; animation: reveal 0s 4s forwards; }
+@keyframes reveal { to { visibility: visible; } }
 
 /* ---------- coriandoli ---------- */
 .confetti { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }

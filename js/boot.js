@@ -37,4 +37,6 @@
   lang = lang || "en";
   document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
   if (lang !== "it" && !fixed) document.documentElement.className += " lang-pending";
+  // Finche main.js non ha costruito la lista, cio che sta sotto resta invisibile: niente salto di layout (CLS).
+  document.documentElement.className += " list-pending";
 })();

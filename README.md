@@ -26,7 +26,7 @@ css/tokens.css          token del designer (palette, font, texture, movimento)
 css/theme.css           alias dei token + variabili --card-* lette dalla card
 css/style.css           layout mobile first e componenti
 fonts/                  woff2 self-hosted (Cinzel, Source Sans 3, Big Shoulders Display)
-assets/posters/         18 locandine WebP 342×513 + manifest.json (titolo → pagina e immagine di origine)
+assets/posters/         18 locandine WebP 342×513 + manifest.json (titolo → pagina e immagine di origine); sm/ = versioni 216×324 per la lista (tools/posters-sm.py)
 js/boot.js              script bloccante: sceglie la lingua prima del primo paint
 js/main.js              interfaccia: lista, ore mancanti nell'intestazione, «Cosa ti sei perso», foglio di condivisione
 js/plan.js              logica pura: progresso, minuti mancanti, titoli non visti (testata)

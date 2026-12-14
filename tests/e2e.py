@@ -256,6 +256,21 @@ with sync_playwright() as p:
     check("/de/ -> ES apre /es/ e salva la lingua", pd.url.endswith("/es/") and pd.evaluate("document.documentElement.lang") == "es" and pd.evaluate("localStorage.getItem('waitingfordoomsday:lang')") == "es" and seen_ids(pd)[:1] == ["xmen"], [pd.url, pd.evaluate("document.documentElement.lang"), pd.evaluate("localStorage.getItem('waitingfordoomsday:lang')"), seen_ids(pd)])
     check("pagine per lingua: nessun errore in console", not pd.problems, pd.problems)
     pd.context.close()
+
+    # ---------- credito nel footer: "Made by Francesco Barbera" -> LinkedIn, in inglese su tutte le pagine ----------
+    CREDIT = """() => { const a = document.querySelector('#footer .footer-credit a'); if (!a) return null; const p = a.parentElement; const r = a.getBoundingClientRect();
+        return { text: p.textContent.trim(), link: a.textContent.trim(), href: a.getAttribute('href'), rel: a.getAttribute('rel'), target: a.getAttribute('target'),
+                 tag: a.tagName, disclaimerNearby: /Fan project, not affiliated/.test(document.getElementById('footer').textContent),
+                 visible: r.width > 0 && r.height > 0, linkedinEmbeds: document.querySelectorAll('iframe, script[src*="linkedin"], link[href*="linkedin"], img[src*="linkedin"]').length,
+                 inCards: /Made by/.test(document.getElementById('sheet').textContent) }; }"""
+    for path in ("", "it/", "en/", "es/", "fr/", "de/", "pt/"):
+        pc = new_page(b, path=path)
+        c = pc.evaluate(CREDIT)
+        ok = c is not None and c["text"] == "Made by Francesco Barbera" and c["link"] == "Francesco Barbera" and c["href"] == "https://www.linkedin.com/in/francescobarbera/" \
+            and set((c["rel"] or "").split()) == {"me", "noopener"} and c["target"] == "_blank" and c["tag"] == "A" and c["visible"] and c["disclaimerNearby"] and c["linkedinEmbeds"] == 0 and not c["inCards"]
+        check("/%s: footer 'Made by Francesco Barbera' -> linkedin.com/in/francescobarbera/, rel='me noopener', target=_blank, nessun embed LinkedIn" % path, ok, c)
+        check("/%s: credito, nessun errore in console e nessun host esterno" % path, not pc.problems and pc.hosts == {URL.split('/')[2]}, [pc.problems, pc.hosts])
+        pc.context.close()
     b.close()
 
 bad = [n for ok, n in results if not ok]

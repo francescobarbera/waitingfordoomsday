@@ -1,7 +1,7 @@
 // Card da condividere, disegnata su <canvas> 2D con le coordinate del designer (design-direction.md §7).
 // Colori e font arrivano dalle variabili CSS (css/theme.css -> tokens.css).
 
-import { t } from "./i18n.js?v=7537ecdb02";
+import { t } from "./i18n.js?v=2de1f854bc";
 
 // Dominio del sito: compare nella riga di invito della card post. Vuoto = riga nascosta.
 export const SITE_DOMAIN = "waitingfordoomsday.help";

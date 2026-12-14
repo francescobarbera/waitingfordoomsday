@@ -1,19 +1,17 @@
 // Dati dei titoli. Unico file da modificare per aggiungere/cambiare titoli.
 //
 // Campi fattuali: id, title (titolo inglese, usato quando non c'e un titolo locale), year, type ("film" | "serie"),
-// runtime (minuti), tier ("essential" | "useful").
+// runtime (minuti; per le serie la somma delle durate degli episodi della stagione).
 // names: titoli ufficiali localizzati solo dove differiscono dall'inglese (it, es, fr, de, pt). Fonte: collegamenti
 // interlingua di Wikipedia (it/es/fr/de/pt) verificati il 14 dicembre 2026; per il portoghese del Brasile i titoli
 // ufficiali di distribuzione dove Wikipedia usa quello inglese (vedi README, "Traduzioni da ricontrollare").
-// Campi editoriali: order (ordine di visione consigliato = ordine di uscita), weight (peso nel punteggio
-// di prontezza, 1-5, giudizio nostro), text.<lingua>.recap (riassunto brevissimo, 2-3 frasi, scritto con
-// parole nostre, senza spoiler su Doomsday).
+// order: ordine di visione consigliato (= ordine di uscita).
+// text.<lingua>.recap: riassunto brevissimo, 2-3 frasi, scritto con parole nostre, senza spoiler su Doomsday.
 // poster: nome del file in assets/posters/ (vedi assets/posters/manifest.json per la fonte di ogni locandina).
 //
-// Fonti per titoli/anni/durate (verificate il 14 dicembre 2026):
-//  - Marvel.com, "Countdown to Avengers: Doomsday" (tramite marvelmoviesorder.com/what-to-watch-before-avengers-doomsday/)
-//  - Wikipedia (EN), pagina di ogni film/serie ("Running time", "No. of episodes").
-// Le due stagioni di Loki: 6 episodi ciascuna, circa 4h48 (288 min) come da marvelmoviesorder.com.
+// Durate verificate il 14 dicembre 2026 su Wikipedia (EN): "Running time" nella pagina di ogni film;
+// per Loki la durata di ogni episodio nella pagina dell'episodio (stagione 1: 52+54+42+48+49+46 = 291 min;
+// stagione 2: 47+51+55+50+46+58 = 307 min).
 
 export const META = {
   "releaseDate": "2026-12-18",
@@ -27,7 +25,7 @@ export const META = {
 
 export const TITLES = [
   {
-    id: "xmen", title: "X-Men", year: 2000, type: "film", runtime: 104, tier: "essential", order: 1, weight: 3,
+    id: "xmen", title: "X-Men", year: 2000, type: "film", runtime: 104, order: 1,
     poster: "xmen.webp",
     names: {"pt":"X-Men: O Filme"},
     text: {
@@ -52,7 +50,7 @@ export const TITLES = [
     },
   },
   {
-    id: "x2", title: "X2: X-Men United", year: 2003, type: "film", runtime: 133, tier: "essential", order: 2, weight: 2,
+    id: "x2", title: "X2: X-Men United", year: 2003, type: "film", runtime: 133, order: 2,
     poster: "x2.webp",
     names: {"it":"X-Men 2","es":"X-Men 2","fr":"X-Men 2","de":"X-Men 2","pt":"X-Men 2"},
     text: {
@@ -77,7 +75,7 @@ export const TITLES = [
     },
   },
   {
-    id: "firstavenger", title: "Captain America: The First Avenger", year: 2011, type: "film", runtime: 124, tier: "essential", order: 3, weight: 2,
+    id: "firstavenger", title: "Captain America: The First Avenger", year: 2011, type: "film", runtime: 124, order: 3,
     poster: "firstavenger.webp",
     names: {"it":"Captain America - Il primo Vendicatore","es":"Capitán América: el primer vengador","fr":"Captain America: First Avenger","pt":"Capitão América: O Primeiro Vingador"},
     text: {
@@ -102,7 +100,7 @@ export const TITLES = [
     },
   },
   {
-    id: "avengers", title: "The Avengers", year: 2012, type: "film", runtime: 143, tier: "essential", order: 4, weight: 3,
+    id: "avengers", title: "The Avengers", year: 2012, type: "film", runtime: 143, order: 4,
     poster: "avengers.webp",
     names: {"fr":"Avengers","de":"Marvel's The Avengers","pt":"Os Vingadores"},
     text: {
@@ -127,7 +125,7 @@ export const TITLES = [
     },
   },
   {
-    id: "civilwar", title: "Captain America: Civil War", year: 2016, type: "film", runtime: 147, tier: "useful", order: 5, weight: 1,
+    id: "civilwar", title: "Captain America: Civil War", year: 2016, type: "film", runtime: 147, order: 5,
     poster: "civilwar.webp",
     names: {"de":"The First Avenger: Civil War","es":"Capitán América: Civil War","pt":"Capitão América: Guerra Civil"},
     text: {
@@ -152,7 +150,7 @@ export const TITLES = [
     },
   },
   {
-    id: "infinitywar", title: "Avengers: Infinity War", year: 2018, type: "film", runtime: 149, tier: "essential", order: 6, weight: 4,
+    id: "infinitywar", title: "Avengers: Infinity War", year: 2018, type: "film", runtime: 149, order: 6,
     poster: "infinitywar.webp",
     names: {"pt":"Vingadores: Guerra Infinita"},
     text: {
@@ -177,7 +175,7 @@ export const TITLES = [
     },
   },
   {
-    id: "endgame", title: "Avengers: Endgame", year: 2019, type: "film", runtime: 181, tier: "essential", order: 7, weight: 5,
+    id: "endgame", title: "Avengers: Endgame", year: 2019, type: "film", runtime: 181, order: 7,
     poster: "endgame.webp",
     names: {"pt":"Vingadores: Ultimato"},
     text: {
@@ -202,7 +200,7 @@ export const TITLES = [
     },
   },
   {
-    id: "loki1", title: "Loki (season 1)", year: 2021, type: "serie", runtime: 288, tier: "essential", order: 8, weight: 5,
+    id: "loki1", title: "Loki (season 1)", year: 2021, type: "serie", runtime: 291, order: 8,
     poster: "loki1.webp",
     names: {"it":"Loki (stagione 1)","es":"Loki (temporada 1)","fr":"Loki (saison 1)","de":"Loki (Staffel 1)","pt":"Loki (1ª temporada)"},
     text: {
@@ -227,7 +225,7 @@ export const TITLES = [
     },
   },
   {
-    id: "shangchi", title: "Shang-Chi and the Legend of the Ten Rings", year: 2021, type: "film", runtime: 132, tier: "essential", order: 9, weight: 2,
+    id: "shangchi", title: "Shang-Chi and the Legend of the Ten Rings", year: 2021, type: "film", runtime: 132, order: 9,
     poster: "shangchi.webp",
     names: {"it":"Shang-Chi e la leggenda dei Dieci Anelli","es":"Shang-Chi y la leyenda de los Diez Anillos","fr":"Shang-Chi et la Légende des Dix Anneaux","pt":"Shang-Chi e a Lenda dos Dez Anéis"},
     text: {
@@ -252,7 +250,7 @@ export const TITLES = [
     },
   },
   {
-    id: "nwh", title: "Spider-Man: No Way Home", year: 2021, type: "film", runtime: 148, tier: "essential", order: 10, weight: 4,
+    id: "nwh", title: "Spider-Man: No Way Home", year: 2021, type: "film", runtime: 148, order: 10,
     poster: "nwh.webp",
     names: {"pt":"Homem-Aranha: Sem Volta para Casa"},
     text: {
@@ -277,7 +275,7 @@ export const TITLES = [
     },
   },
   {
-    id: "dsmm", title: "Doctor Strange in the Multiverse of Madness", year: 2022, type: "film", runtime: 126, tier: "essential", order: 11, weight: 3,
+    id: "dsmm", title: "Doctor Strange in the Multiverse of Madness", year: 2022, type: "film", runtime: 126, order: 11,
     poster: "dsmm.webp",
     names: {"it":"Doctor Strange nel Multiverso della Follia","es":"Doctor Strange en el multiverso de la locura","pt":"Doutor Estranho no Multiverso da Loucura"},
     text: {
@@ -302,7 +300,7 @@ export const TITLES = [
     },
   },
   {
-    id: "wakandaforever", title: "Black Panther: Wakanda Forever", year: 2022, type: "film", runtime: 161, tier: "essential", order: 12, weight: 3,
+    id: "wakandaforever", title: "Black Panther: Wakanda Forever", year: 2022, type: "film", runtime: 161, order: 12,
     poster: "wakandaforever.webp",
     text: {
       "it": {
@@ -326,7 +324,7 @@ export const TITLES = [
     },
   },
   {
-    id: "loki2", title: "Loki (season 2)", year: 2023, type: "serie", runtime: 288, tier: "essential", order: 13, weight: 4,
+    id: "loki2", title: "Loki (season 2)", year: 2023, type: "serie", runtime: 307, order: 13,
     poster: "loki2.webp",
     names: {"it":"Loki (stagione 2)","es":"Loki (temporada 2)","fr":"Loki (saison 2)","de":"Loki (Staffel 2)","pt":"Loki (2ª temporada)"},
     text: {
@@ -351,7 +349,7 @@ export const TITLES = [
     },
   },
   {
-    id: "dw", title: "Deadpool & Wolverine", year: 2024, type: "film", runtime: 128, tier: "essential", order: 14, weight: 4,
+    id: "dw", title: "Deadpool & Wolverine", year: 2024, type: "film", runtime: 128, order: 14,
     poster: "dw.webp",
     names: {"fr":"Deadpool et Wolverine"},
     text: {
@@ -376,7 +374,7 @@ export const TITLES = [
     },
   },
   {
-    id: "bnw", title: "Captain America: Brave New World", year: 2025, type: "film", runtime: 118, tier: "essential", order: 15, weight: 2,
+    id: "bnw", title: "Captain America: Brave New World", year: 2025, type: "film", runtime: 118, order: 15,
     poster: "bnw.webp",
     names: {"pt":"Capitão América: Admirável Mundo Novo"},
     text: {
@@ -401,7 +399,7 @@ export const TITLES = [
     },
   },
   {
-    id: "thunderbolts", title: "Thunderbolts*", year: 2025, type: "film", runtime: 127, tier: "essential", order: 16, weight: 4,
+    id: "thunderbolts", title: "Thunderbolts*", year: 2025, type: "film", runtime: 127, order: 16,
     poster: "thunderbolts.webp",
     text: {
       "it": {
@@ -425,7 +423,7 @@ export const TITLES = [
     },
   },
   {
-    id: "ff", title: "The Fantastic Four: First Steps", year: 2025, type: "film", runtime: 114, tier: "essential", order: 17, weight: 5,
+    id: "ff", title: "The Fantastic Four: First Steps", year: 2025, type: "film", runtime: 114, order: 17,
     poster: "ff.webp",
     names: {"it":"I Fantastici Quattro: Gli inizi","es":"Los Cuatro Fantásticos: Primeros pasos","fr":"Les Quatre Fantastiques : Premiers pas","pt":"Quarteto Fantástico: Primeiros Passos"},
     text: {
@@ -450,27 +448,27 @@ export const TITLES = [
     },
   },
   {
-    id: "bnd", title: "Spider-Man: Brand New Day", year: 2026, type: "film", runtime: 145, tier: "useful", order: 18, weight: 1,
+    id: "bnd", title: "Spider-Man: Brand New Day", year: 2026, type: "film", runtime: 145, order: 18,
     poster: "bnd.webp",
     names: {"pt":"Homem-Aranha: Um Novo Dia"},
     text: {
       "it": {
-            "recap": "Quattro anni dopo No Way Home nessuno ricorda Peter Parker, e lui protegge New York in segreto. Utile ma non indispensabile: salta se hai poco tempo."
+            "recap": " Quattro anni dopo No Way Home nessuno ricorda Peter Parker, e lui protegge New York in segreto. Deve ricominciare da zero, da solo."
       },
       "en": {
-            "recap": "Four years after No Way Home nobody remembers Peter Parker, and he protects New York in secret. Useful but not essential: skip it if you're short on time."
+            "recap": "Four years after No Way Home nobody remembers Peter Parker, and he protects New York in secret. He has to start over, alone."
       },
       "es": {
-            "recap": "Cuatro años después de No Way Home nadie recuerda a Peter Parker, y él protege Nueva York en secreto. Útil pero no imprescindible: sáltala si vas justo de tiempo."
+            "recap": "Cuatro años después de No Way Home nadie recuerda a Peter Parker, y él protege Nueva York en secreto. Tiene que empezar de cero, solo."
       },
       "fr": {
-            "recap": "Quatre ans après No Way Home, plus personne ne se souvient de Peter Parker, et il protège New York en secret. Utile mais pas indispensable : saute-le si tu manques de temps."
+            "recap": "Quatre ans après No Way Home, plus personne ne se souvient de Peter Parker, et il protège New York en secret. Il doit tout recommencer, seul."
       },
       "de": {
-            "recap": "Vier Jahre nach No Way Home erinnert sich niemand mehr an Peter Parker, und er beschützt New York im Geheimen. Nützlich, aber nicht unverzichtbar: Überspring ihn, wenn die Zeit knapp ist."
+            "recap": "Vier Jahre nach No Way Home erinnert sich niemand mehr an Peter Parker, und er beschützt New York im Geheimen. Er muss ganz von vorn anfangen, allein."
       },
       "pt": {
-            "recap": "Quatro anos depois de Sem Volta para Casa, ninguém se lembra de Peter Parker, e ele protege Nova York em segredo. Útil, mas não essencial: pule se estiver com pouco tempo."
+            "recap": "Quatro anos depois de Sem Volta para Casa, ninguém se lembra de Peter Parker, e ele protege Nova York em segredo. Ele precisa recomeçar do zero, sozinho."
       }
     },
   },

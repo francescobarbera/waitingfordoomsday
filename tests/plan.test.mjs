@@ -3,18 +3,26 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { TITLES } from "../js/data.js";
-import { buildPlan, percent, readiness } from "../js/plan.js";
+import { percent, remainingMinutes, missed, splitMinutes } from "../js/plan.js";
 
-const empty = () => ({ seen: new Set(), recap: new Set() });
-const ess = TITLES.filter((t) => t.tier === "essential");
+const st = (...ids) => ({ seen: new Set(ids) });
+const TOTAL = TITLES.reduce((s, t) => s + t.runtime, 0);
 
-test("dati: 16 essenziali + 2 utili, id unici, durate positive", () => {
-  assert.equal(ess.length, 16);
-  assert.equal(TITLES.length - ess.length, 2);
+test("dati: 18 titoli, id unici, durate positive, ordine di visione 1..18", () => {
+  assert.equal(TITLES.length, 18);
   assert.equal(new Set(TITLES.map((t) => t.id)).size, TITLES.length);
-  for (const t of TITLES) {
-    assert.ok(t.runtime > 0 && t.weight >= 1, t.id);
-  }
+  for (const t of TITLES) assert.ok(t.runtime > 0, t.id);
+  assert.deepEqual(TITLES.map((t) => t.order).sort((a, b) => a - b), Array.from({ length: 18 }, (_, i) => i + 1));
+});
+
+test("durate: valori verificati su Wikipedia (EN), Loki = somma degli episodi", () => {
+  const rt = Object.fromEntries(TITLES.map((t) => [t.id, t.runtime]));
+  assert.deepEqual(rt, {
+    xmen: 104, x2: 133, firstavenger: 124, avengers: 143, civilwar: 147, infinitywar: 149, endgame: 181,
+    loki1: 291, shangchi: 132, nwh: 148, dsmm: 126, wakandaforever: 161, loki2: 307, dw: 128, bnw: 118,
+    thunderbolts: 127, ff: 114, bnd: 145,
+  });
+  assert.equal(TOTAL, 2778);
 });
 
 test("locandine: un file per titolo, registrato nel manifest con la fonte", () => {
@@ -29,45 +37,31 @@ test("locandine: un file per titolo, registrato nel manifest con la fonte", () =
   assert.equal(new Set(TITLES.map((t) => t.poster)).size, TITLES.length, "poster duplicati");
 });
 
-test("prontezza: 0% vuoto, 100% tutto visto, riassunti valgono meta", () => {
-  assert.equal(percent(TITLES, empty()), 0);
-  assert.equal(percent(TITLES, { seen: new Set(TITLES.map((t) => t.id)), recap: new Set() }), 100);
-  const allRecaps = { seen: new Set(), recap: new Set(TITLES.map((t) => t.id)) };
-  assert.equal(percent(TITLES, allRecaps), 50);
-  const one = { seen: new Set(["endgame"]), recap: new Set() };
-  const withRecap = { seen: new Set(), recap: new Set(["endgame"]) };
-  assert.ok(Math.abs(readiness(TITLES, one) - 2 * readiness(TITLES, withRecap)) < 1e-9);
+test("progresso semplice: visti / 18, arrotondato per difetto, 100 solo con tutto visto", () => {
+  assert.equal(percent(TITLES, st()), 0);
+  assert.equal(percent(TITLES, st(...TITLES.map((t) => t.id))), 100);
+  assert.equal(percent(TITLES, st("xmen")), 5);            // 5,55 -> 5
+  assert.equal(percent(TITLES, st("xmen", "x2", "avengers", "endgame", "loki1", "nwh", "dw")), 38); // 7/18 = 38,9
+  const allButOne = TITLES.slice(1).map((t) => t.id);
+  assert.equal(percent(TITLES, st(...allButOne)), 94);      // 17/18 = 94,4 -> 94, non 100
 });
 
-test("piano: 0 ore -> solo riassunti", () => {
-  const p = buildPlan(TITLES, empty(), 0);
-  assert.equal(p.watch.length, 0);
-  assert.equal(p.recaps.length, 16);
+test("ore che mancano: somma delle durate di tutti i titoli non visti, niente saltato", () => {
+  assert.equal(remainingMinutes(TITLES, st()), 2778);
+  assert.equal(remainingMinutes(TITLES, st(...TITLES.map((t) => t.id))), 0);
+  assert.equal(remainingMinutes(TITLES, st("xmen")), 2778 - 104);
+  assert.equal(remainingMinutes(TITLES, st("loki1")), 2778 - 291);
+  // anche i titoli prima considerati "utili" (Civil War, Brand New Day) contano
+  assert.equal(remainingMinutes(TITLES, st("civilwar", "bnd")), 2778 - 147 - 145);
+  assert.deepEqual(splitMinutes(1650), { h: 27, m: 30 });
+  assert.deepEqual(splitMinutes(45), { h: 0, m: 45 });
 });
 
-test("piano: rispetta il budget, ordine di uscita, niente titoli visti", () => {
-  const state = { seen: new Set(["endgame", "avengers"]), recap: new Set() };
-  const p = buildPlan(TITLES, state, 8);
-  assert.ok(p.planMinutes <= 8 * 60);
-  assert.ok(p.watch.length > 0);
-  for (let i = 1; i < p.watch.length; i++) assert.ok(p.watch[i - 1].order < p.watch[i].order);
-  assert.ok(!p.watch.some((t) => state.seen.has(t.id)));
-  const covered = new Set([...p.watch, ...p.extras, ...p.recaps, ...p.recapsOptional].map((t) => t.id));
-  for (const t of TITLES) if (!state.seen.has(t.id)) assert.ok(covered.has(t.id), t.id);
-});
-
-test("piano: ore abbondanti -> tutti gli essenziali e poi gli utili", () => {
-  const p = buildPlan(TITLES, empty(), 100);
-  assert.equal(p.watch.length, 16);
-  assert.equal(p.extras.length, 2);
-  assert.equal(p.recaps.length, 0);
-});
-
-test("piano: piu ore non peggiora la prontezza prevista", () => {
-  let prev = -1;
-  for (let h = 0; h <= 60; h += 2) {
-    const p = buildPlan(TITLES, empty(), h);
-    assert.ok(p.projectedPercent >= prev);
-    prev = p.projectedPercent;
-  }
+test("cosa ti sei perso: i titoli non visti, nell'ordine di visione", () => {
+  assert.equal(missed(TITLES, st()).length, 18);
+  const m = missed(TITLES, st("x2", "endgame"));
+  assert.equal(m.length, 16);
+  assert.ok(!m.some((t) => t.id === "x2" || t.id === "endgame"));
+  for (let i = 1; i < m.length; i++) assert.ok(m[i - 1].order < m[i].order);
+  assert.equal(missed(TITLES, st(...TITLES.map((t) => t.id))).length, 0);
 });

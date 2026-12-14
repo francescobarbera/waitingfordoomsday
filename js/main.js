@@ -1,10 +1,9 @@
 import { TITLES, META, titleName } from "./data.js";
 import { t, LANG, LANGS, setLang, langTag } from "./i18n.js";
-import { buildPlan, percent } from "./plan.js";
-import { load, save, clear, saveLang, DEFAULT_HOURS } from "./storage.js";
+import { percent, remainingMinutes, missed, splitMinutes } from "./plan.js";
+import { load, save, clear, saveLang } from "./storage.js";
 
 const $ = (id) => document.getElementById(id);
-const MAX_HOURS = 48;
 const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
 const reduced = () => reducedMq.matches;
 
@@ -13,43 +12,28 @@ let cardModPromise = null;
 const loadCard = () => (cardModPromise ||= import("./card.js"));
 const FORMATS = { post: { w: 1080, h: 1350 }, story: { w: 1080, h: 1920 }, badge: { w: 1080, h: 1080 } };
 
-const essentials = TITLES.filter((x) => x.tier === "essential");
-const clampHours = (v) => Math.max(0, Math.min(MAX_HOURS, Math.round(v * 2) / 2));
+const ORDERED = TITLES.slice().sort((a, b) => a.order - b.order);
 let state = load();
-state.hours = clampHours(state.hours);
 let format = "post";
 let sheetOpen = false;
-let recapId = null;
 let wasComplete = false;
-let posters = new Map();
+let rows = new Map();
 
 /* ---------- helpers ---------- */
 const SVG_NS = "http://www.w3.org/2000/svg";
-function svgIcon(d, w) {
+function checkIcon() {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("class", "ic");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
   const path = document.createElementNS(SVG_NS, "path");
-  path.setAttribute("d", d);
+  path.setAttribute("d", "M5 12.5l4.6 4.6L19 7.5");
   path.setAttribute("fill", "none");
   path.setAttribute("stroke", "currentColor");
-  path.setAttribute("stroke-width", w || "3.4");
+  path.setAttribute("stroke-width", "4");
   path.setAttribute("stroke-linecap", "square");
   svg.append(path);
-  return svg;
-}
-const checkIcon = (w) => svgIcon("M5 12.5l4.6 4.6L19 7.5", w);
-function diamond() {
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("class", "ic");
-  svg.setAttribute("viewBox", "0 0 16 16");
-  svg.setAttribute("aria-hidden", "true");
-  const p = document.createElementNS(SVG_NS, "path");
-  p.setAttribute("d", "M8 3l5 5-5 5-5-5z");
-  p.setAttribute("fill", "currentColor");
-  svg.append(p);
   return svg;
 }
 function h(tag, attrs, ...children) {
@@ -64,11 +48,37 @@ function h(tag, attrs, ...children) {
   return el;
 }
 const persist = () => save(state);
-const fmtHours = (v) => v.toLocaleString(langTag(), { maximumFractionDigits: 1 });
 const name = (title) => titleName(title, LANG);
 const recapText = (title) => (title.text[LANG] || title.text.it).recap;
-const BG_SELECTOR = ".hud, .site-head, .hero, #main, .site-footer, .finale, .dock";
+const BG_SELECTOR = ".hud, .site-head, .hero, #main, .site-footer, .dock";
 const setBackgroundInert = (on) => { for (const el of document.querySelectorAll(BG_SELECTOR)) el.toggleAttribute("inert", on); };
+
+/** "1 h 44 min" (le serie: "Serie · 4 h 51 min") */
+function runtimeText(title) {
+  const { h: hh, m } = splitMinutes(title.runtime);
+  const series = title.type === "serie";
+  if (hh && m) return t(series ? "runtime.series" : "runtime.film", { h: hh, m: String(m).padStart(2, "0") });
+  if (hh) return t(series ? "runtime.seriesHours" : "runtime.filmHours", { h: hh });
+  return t("runtime.filmMin", { m });
+}
+
+/** Frase della barra: { lead: "Ti mancano", time: "23 ore e 40 min" } oppure { done: "..." } */
+function leftParts() {
+  const min = remainingMinutes(TITLES, state);
+  if (min === 0) return { done: t("dock.allSeen") };
+  const { h: hh, m } = splitMinutes(min);
+  const hours = hh === 1 ? t("dock.hoursOne") : t("dock.hoursMany", { h: hh });
+  const mins = t("dock.minutes", { m });
+  let time, one;
+  if (hh && m) { time = hours + " " + t("dock.and") + " " + mins; one = hh === 1; }
+  else if (hh) { time = hours; one = hh === 1; }
+  else { time = mins; one = m === 1; }
+  return { lead: t(one ? "dock.leftOne" : "dock.leftMany"), time };
+}
+function leftSentence() {
+  const p = leftParts();
+  return p.done || p.lead + " " + p.time;
+}
 
 /* ---------- testo statico e lingua ---------- */
 function applyI18n() {
@@ -88,157 +98,82 @@ function switchLang(code) {
   setLang(code);
   saveLang(code);
   applyI18n();
-  buildGrid();
+  buildList();
   sync({ user: false });
 }
 
-/* ---------- locandine ---------- */
-function buildPoster(title, index) {
+/* ---------- lista ---------- */
+function buildRow(title, index) {
   const id = title.id;
-  const must = title.tier === "essential";
-  const img = h("img", { class: "poster__img", src: "assets/posters/" + title.poster, alt: "", width: "342", height: "513", loading: index < 6 ? "eager" : "lazy", decoding: "async", draggable: "false" });
-  const hit = h("button", { type: "button", class: "poster__hit", "aria-pressed": "false", "aria-label": name(title) + ", " + title.year, "aria-describedby": "pd-" + id },
-    img, h("span", { class: "poster__fallback", "aria-hidden": "true", text: name(title) }));
-  const stamp = h("span", { class: "poster__stamp", "aria-hidden": "true" }, h("span", {}, checkIcon("4"), t("poster.seenStamp")));
-  const badgeMust = h("span", { class: "pbadge pbadge--must" + (must ? "" : " is-useful"), "aria-hidden": "true" }, diamond());
-  const half = h("span", { class: "pbadge pbadge--half", "aria-hidden": "true", title: t("poster.readBadge"), hidden: true, text: "½" });
-  const num = h("span", { class: "pbadge pbadge--n", "aria-hidden": "true" });
-  const info = h("button", { type: "button", class: "poster__info", "aria-haspopup": "dialog", "aria-label": t("poster.info", { title: name(title) }) }, h("span", { "aria-hidden": "true", text: "i" }));
-  const front = h("div", { class: "poster__front" }, hit, badgeMust, half, num, stamp, info);
-  const desc = h("span", { id: "pd-" + id, class: "sr-only" });
-  const cap = h("p", { class: "poster__cap", "aria-hidden": "true", text: name(title) });
-  const li = h("li", { class: "poster", "data-id": id, "data-state": "unseen", "data-plan": "out" }, h("div", { class: "poster__stage" }, front), cap, desc);
+  const img = h("img", { class: "row__img", src: "assets/posters/" + title.poster, alt: "", width: "342", height: "513", loading: index < 6 ? "eager" : "lazy", decoding: "async", draggable: "false" });
+  const poster = h("span", { class: "row__poster", "aria-hidden": "true" }, img, h("span", { class: "row__fallback", text: name(title) }),
+    h("span", { class: "row__stamp" }, checkIcon()));
+  const body = h("span", { class: "row__body" },
+    h("span", { class: "row__title", text: name(title) }),
+    h("span", { class: "row__meta" }, h("span", { text: String(title.year) }), h("span", { class: "row__dot", "aria-hidden": "true", text: "·" }), h("span", { text: runtimeText(title) })));
+  const status = h("span", { class: "row__status", "aria-hidden": "true" },
+    h("span", { class: "row__check" }, checkIcon()),
+    h("span", { class: "row__status-text" }));
+  const btn = h("button", { type: "button", class: "row__btn", "aria-pressed": "false" },
+    h("span", { class: "row__num", "aria-hidden": "true", text: String(index + 1) }), poster, body, status);
+  const li = h("li", { class: "row", "data-id": id, "data-state": "unseen" }, btn);
   img.addEventListener("error", () => li.classList.add("is-broken"));
-  posters.set(id, { title, li, hit, info, half, num, desc });
-
-  /* tocco = visto; pressione lunga = riassunto */
-  let timer = 0, longDone = false, sx = 0, sy = 0;
-  const stop = () => { clearTimeout(timer); timer = 0; };
-  hit.addEventListener("pointerdown", (e) => {
-    longDone = false; sx = e.clientX; sy = e.clientY; stop();
-    timer = setTimeout(() => { longDone = true; openRecap(id, hit); }, 520);
-  });
-  hit.addEventListener("pointermove", (e) => { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) stop(); });
-  for (const ev of ["pointerup", "pointerleave", "pointercancel"]) hit.addEventListener(ev, stop);
-  hit.addEventListener("contextmenu", (e) => e.preventDefault());
-  hit.addEventListener("click", (e) => {
-    if (longDone) { longDone = false; e.preventDefault(); return; }
-    toggleSeen(id);
-  });
-  info.addEventListener("click", () => openRecap(id, info));
+  btn.addEventListener("click", () => toggleSeen(id));
+  rows.set(id, { title, li, btn, status });
   return li;
 }
-function buildGrid() {
-  posters = new Map();
-  $("grid").replaceChildren(...TITLES.slice().sort((a, b) => a.order - b.order).map((title, i) => buildPoster(title, i)));
+function buildList() {
+  rows = new Map();
+  $("list").replaceChildren(...ORDERED.map((title, i) => buildRow(title, i)));
 }
 
 function toggleSeen(id) {
-  const p = posters.get(id);
+  const r = rows.get(id);
   const nowSeen = !state.seen.has(id);
   if (nowSeen) state.seen.add(id); else state.seen.delete(id);
   persist();
-  p.li.classList.remove("just-seen", "just-unseen");
-  void p.li.offsetWidth;
-  p.li.classList.add(nowSeen ? "just-seen" : "just-unseen");
-  setTimeout(() => p.li.classList.remove("just-seen", "just-unseen"), 800);
+  r.li.classList.remove("just-seen", "just-unseen");
+  void r.li.offsetWidth;
+  r.li.classList.add(nowSeen ? "just-seen" : "just-unseen");
+  setTimeout(() => r.li.classList.remove("just-seen", "just-unseen"), 800);
   if (nowSeen && navigator.vibrate) navigator.vibrate(14);
   sync({ user: true });
 }
 
-function descFor(slot, seen) {
-  if (seen) return t("poster.descSeen");
-  if (slot[0] === "watch") return t("poster.descWatch", { n: slot[1] });
-  if (slot[0] === "extra") return t("poster.descExtra");
-  return t("poster.descOut");
-}
-
-let lastPlan = null;
-function paintPosters() {
-  const plan = buildPlan(TITLES, state, state.hours);
-  lastPlan = plan;
-  const slots = new Map();
-  plan.watch.forEach((x, i) => slots.set(x.id, ["watch", i + 1]));
-  plan.extras.forEach((x) => slots.set(x.id, ["extra", 0]));
-  for (const title of TITLES) {
-    const p = posters.get(title.id);
+function paintRows() {
+  for (const title of ORDERED) {
+    const r = rows.get(title.id);
     const seen = state.seen.has(title.id);
-    const slot = seen ? ["none", 0] : slots.get(title.id) || ["out", 0];
-    p.li.dataset.state = seen ? "seen" : "unseen";
-    p.li.dataset.plan = slot[0];
-    p.hit.setAttribute("aria-pressed", String(seen));
-    p.num.textContent = slot[0] === "watch" ? String(slot[1]) : slot[0] === "extra" ? "+" : "";
-    p.num.style.setProperty("--n", String(Math.min(slot[1], 10)));
-    const isRead = state.recap.has(title.id) && !seen;
-    p.half.hidden = !isRead;
-    p.desc.textContent = descFor(slot, seen) + (isRead ? ". " + t("poster.readBadge") : "");
+    r.li.dataset.state = seen ? "seen" : "unseen";
+    r.btn.setAttribute("aria-pressed", String(seen));
+    r.status.querySelector(".row__status-text").textContent = seen ? t("row.seen") : t("row.toSee");
   }
-  paintDock(plan);
 }
 
-/* ---------- riassunto: la locandina si gira in una carta grande ---------- */
-function openRecap(id, opener) {
-  if (sheetOpen) return;
-  const p = posters.get(id);
-  recapId = id;
-  const title = p.title;
-  $("rcard-img").src = "assets/posters/" + title.poster;
-  $("rcard-title").textContent = name(title);
-  $("rcard-meta").textContent = String(title.year);
-  $("rcard-text").textContent = recapText(title);
-  paintRecapRead();
-  const root = $("recap");
-  root.hidden = false;
-  root.classList.remove("is-flipped");
-  setBackgroundInert(true);
-  root._opener = opener;
-  void root.offsetWidth;
-  root.classList.add("is-open");
-  const flipDelay = reduced() ? 0 : 260;
-  setTimeout(() => {
-    if (recapId !== id) return;
-    root.classList.add("is-flipped");
-    setTimeout(() => { if (recapId === id) (state.seen.has(id) ? $("rcard-close") : $("rcard-read")).focus({ preventScroll: true }); }, reduced() ? 0 : 420);
-  }, flipDelay);
-}
-function paintRecapRead() {
-  if (!recapId) return;
-  const seen = state.seen.has(recapId);
-  const btn = $("rcard-read");
-  btn.hidden = seen;
-  btn.setAttribute("aria-pressed", String(state.recap.has(recapId)));
-}
-function closeRecap() {
-  if (!recapId) return;
-  const root = $("recap");
-  const opener = root._opener;
-  recapId = null;
-  root.classList.remove("is-open", "is-flipped");
-  setBackgroundInert(false);
-  const done = () => { if (!recapId) root.hidden = true; };
-  if (reduced()) done(); else setTimeout(done, 300);
-  if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+/* ---------- barra in basso: ore che mancano ---------- */
+function paintDock() {
+  const p = leftParts();
+  const el = $("dock-left");
+  if (p.done) el.replaceChildren(h("span", { class: "dock__done", text: p.done }));
+  else el.replaceChildren(h("span", { class: "dock__lead", text: p.lead }), " ", h("b", { class: "dock__time", text: p.time }));
 }
 
-/* ---------- dock delle ore ---------- */
-function paintDock(plan) {
-  const n = plan.watch.length + plan.extras.length;
-  const pct = plan.projectedPercent;
-  $("hours-val").textContent = fmtHours(state.hours);
-  $("plan-info").textContent = n === 0 ? t("dock.summaryNone", { p: pct }) : n === 1 ? t("dock.summaryOne", { p: pct }) : t("dock.summary", { n, p: pct });
-  const range = $("hours");
-  if (parseFloat(range.value) !== state.hours) range.value = String(state.hours);
-  range.style.setProperty("--p", (state.hours / MAX_HOURS) * 100 + "%");
-  range.setAttribute("aria-valuetext", t("dock.valueText", { h: fmtHours(state.hours), n, p: pct }));
-}
-let planRaf = 0;
-function setHours(v, persistNow) {
-  state.hours = clampHours(v);
-  if (persistNow !== false) persist();
-  if (!planRaf) planRaf = requestAnimationFrame(() => { planRaf = 0; paintPosters(); if (sheetOpen) renderCard(); });
+/* ---------- "Cosa ti sei perso" ---------- */
+function paintMissed() {
+  const list = missed(TITLES, state);
+  $("missed-list").replaceChildren(...list.map((title) => h("li", { class: "miss", "data-id": title.id },
+    h("img", { class: "miss__img", src: "assets/posters/" + title.poster, alt: "", width: "342", height: "513", loading: "lazy", decoding: "async" }),
+    h("div", { class: "miss__body" },
+      h("h3", { class: "miss__title", text: name(title) }),
+      h("p", { class: "miss__meta", text: title.year + " · " + runtimeText(title) }),
+      h("p", { class: "miss__text", text: recapText(title) })))));
+  const all = list.length === 0;
+  $("missed-ready").hidden = !all;
+  $("missed-intro").hidden = all;
+  $("missed-spoiler").hidden = all;
 }
 
-/* ---------- prontezza ---------- */
+/* ---------- progresso ---------- */
 const tweens = new WeakMap();
 function tween(el, to) {
   const from = Number(el.dataset.v || 0);
@@ -272,7 +207,7 @@ function paintSegments(container, p) {
 let liveTimer = 0;
 function paintScore(opts) {
   const p = percent(TITLES, state);
-  const seenEss = essentials.filter((x) => state.seen.has(x.id)).length;
+  const seen = TITLES.filter((x) => state.seen.has(x.id)).length;
   const prev = Number($("hero-pct").dataset.v || 0);
   tween($("hero-pct"), p);
   tween($("hud-pct"), p);
@@ -282,15 +217,12 @@ function paintScore(opts) {
   hv.setAttribute("aria-valuenow", String(p));
   hv.setAttribute("aria-valuetext", t("ready.meterValue", { n: p }));
   if (opts && opts.user && p !== prev && !reduced()) { hv.classList.remove("bump"); void hv.offsetWidth; hv.classList.add("bump"); }
-  const count = $("count");
-  count.textContent = t("grid.count", { seen: seenEss, total: essentials.length });
-  count.setAttribute("aria-label", t("grid.countLabel", { seen: seenEss, total: essentials.length }));
+  $("count").textContent = t("list.count", { seen, total: TITLES.length });
   clearTimeout(liveTimer);
-  liveTimer = setTimeout(() => { $("live").textContent = t("ready.scoreText", { n: p }); }, 700);
+  liveTimer = setTimeout(() => { $("live").textContent = t("ready.scoreText", { n: p }) + ". " + leftSentence(); }, 700);
 
-  const complete = p === 100 || seenEss === essentials.length;
+  const complete = seen === TITLES.length;
   hv.classList.toggle("is-complete", complete);
-  $("finale").hidden = !complete || sheetOpen;
   if (complete && !wasComplete && opts && opts.user) celebrate();
   wasComplete = complete;
   $("card").setAttribute("aria-label", t("ready.cardAlt", { n: p }));
@@ -312,23 +244,17 @@ function celebrate() {
   if (navigator.vibrate) navigator.vibrate([20, 40, 20, 40, 60]);
 }
 function sync(opts) {
-  paintPosters();
+  paintRows();
+  paintDock();
+  paintMissed();
   paintScore(opts);
-  paintRecapRead();
   if (sheetOpen) renderCard();
 }
 
 /* ---------- card / badge / sheet ---------- */
 function cardData() {
-  const p = percent(TITLES, state);
-  const plan = lastPlan || buildPlan(TITLES, state, state.hours);
-  const missing = essentials.filter((x) => !state.seen.has(x.id)).length;
-  return {
-    percent: p, seen: essentials.length - missing, total: essentials.length, missing,
-    missingMinutes: plan.remainingEssentialMinutes,
-    next: plan.watch.map(name),
-    recaps: [...state.recap].filter((id) => !state.seen.has(id)).length,
-  };
+  const missing = TITLES.filter((x) => !state.seen.has(x.id)).length;
+  return { percent: percent(TITLES, state), missing, missingMinutes: remainingMinutes(TITLES, state) };
 }
 let cardQueued = false;
 let drawSeq = 0;
@@ -359,14 +285,12 @@ function renderCard() {
   });
 }
 function openSheet() {
-  closeRecap();
   sheetOpen = true;
   const root = $("sheet");
   root.hidden = false;
   setBackgroundInert(true);
   void root.offsetWidth;
   root.classList.add("is-open");
-  $("finale").hidden = true;
   const canShare = typeof navigator.share === "function";
   $("share").hidden = !canShare;
   setStatus("");
@@ -381,7 +305,6 @@ function closeSheet() {
   setBackgroundInert(false);
   const done = () => { if (!sheetOpen) root.hidden = true; };
   if (reduced()) done(); else setTimeout(done, 300);
-  paintScore({ user: false });
   $("open-share").focus({ preventScroll: true });
 }
 const fileName = () => t("card.fileName", { w: FORMATS[format].w, h: FORMATS[format].h });
@@ -426,28 +349,19 @@ function init() {
   const fromHtml = document.documentElement.lang.split("-")[0];
   setLang(LANGS.some((l) => l.code === fromHtml) ? fromHtml : "it");
   applyI18n();
-  buildGrid();
-
-  const range = $("hours");
-  range.max = String(MAX_HOURS);
-  range.value = String(state.hours);
-  range.addEventListener("input", () => setHours(parseFloat(range.value), false));
-  range.addEventListener("change", persist);
-  $("hours-minus").addEventListener("click", () => setHours(state.hours - 0.5));
-  $("hours-plus").addEventListener("click", () => setHours(state.hours + 0.5));
+  buildList();
 
   for (const b of document.querySelectorAll(".langbar__btn")) b.addEventListener("click", () => switchLang(b.dataset.lang));
 
   $("reset").addEventListener("click", () => {
-    if (!window.confirm(t("grid.resetConfirm"))) return;
+    if (!window.confirm(t("list.resetConfirm"))) return;
     clear();
-    state = { seen: new Set(), recap: new Set(), hours: DEFAULT_HOURS };
+    state = { seen: new Set() };
     wasComplete = false;
     sync({ user: false });
   });
 
   $("open-share").addEventListener("click", openSheet);
-  $("finale-cta").addEventListener("click", openSheet);
   $("sheet-close").addEventListener("click", closeSheet);
   $("sheet-backdrop").addEventListener("click", closeSheet);
   for (const r of document.querySelectorAll('input[name="format"]')) {
@@ -463,23 +377,14 @@ function init() {
   $("download").addEventListener("click", download);
   $("share").addEventListener("click", share);
 
-  document.getElementById("recap").querySelector(".recap__backdrop").addEventListener("click", closeRecap);
-  $("rcard-close").addEventListener("click", closeRecap);
-  $("rcard-read").addEventListener("click", () => {
-    if (!recapId) return;
-    if (state.recap.has(recapId)) state.recap.delete(recapId); else state.recap.add(recapId);
-    persist();
-    sync({ user: true });
-  });
   document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    if (sheetOpen) closeSheet(); else if (recapId) closeRecap();
+    if (e.key === "Escape" && sheetOpen) closeSheet();
   });
 
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => $("hud").classList.toggle("is-on", !entries[0].isIntersecting && entries[0].boundingClientRect.top < 0)).observe($("hero-visual"));
   }
-  wasComplete = percent(TITLES, state) === 100 || essentials.every((x) => state.seen.has(x.id));
+  wasComplete = TITLES.every((x) => state.seen.has(x.id));
   sync({ user: false });
 }
 init();

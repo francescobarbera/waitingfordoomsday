@@ -6,8 +6,8 @@
 export const I18N = {
   "it": {
     "meta": {
-      "title": "Pronto per Doomsday? Tocca le locandine che hai visto",
-      "description": "Tocca le locandine dei film e delle serie Marvel che hai già visto e scopri quanto sei pronto per Avengers: Doomsday. Slider delle ore, riassunti brevissimi e card da condividere."
+      "title": "Pronto per Doomsday? Segna i film che hai visto",
+      "description": "Segna nella lista i film e le serie Marvel che hai già visto: scopri quante ore ti mancano per Avengers: Doomsday e leggi il riassunto di quelli che ti sei perso."
     },
     "skip": "Vai al contenuto",
     "brand": "Pronto per Doomsday",
@@ -17,41 +17,15 @@ export const I18N = {
       "titlePre": "Sei pronto per",
       "titleDoom": "Doomsday?"
     },
-    "grid": {
-      "label": "Locandine",
-      "legend": "Essenziale",
-      "count": "{seen}/{total}",
-      "countLabel": "{seen} titoli essenziali visti su {total}",
-      "reset": "Azzera",
-      "resetConfirm": "Vuoi cancellare titoli visti, riassunti letti e ore inserite?",
-      "spoiler": "Le schede svelano le trame dei film precedenti, non quella di Doomsday."
-    },
-    "poster": {
-      "seenStamp": "Visto",
-      "essential": "Essenziale",
-      "readBadge": "Riassunto letto",
-      "descSeen": "Visto",
-      "descToSee": "Da vedere",
-      "descWatch": "Nel piano, numero {n}",
-      "descExtra": "Extra se avanzi tempo",
-      "descOut": "Fuori dal piano: leggi il riassunto",
-      "info": "Riassunto: {title}",
-      "close": "Torna alla locandina",
-      "read": "Letto"
-    },
     "dock": {
-      "label": "Ore a disposizione",
-      "unit": "h",
-      "minus": "Meno mezz'ora",
-      "plus": "Più mezz'ora",
-      "summary": "{n} titoli · {p}%",
-      "summaryOne": "1 titolo · {p}%",
-      "summaryNone": "Riassunti · {p}%",
-      "valueText": "{h} ore: {n} titoli nel piano, prontezza prevista {p} percento"
-    },
-    "finale": {
-      "text": "Sei pronto!",
-      "cta": "Crea la card"
+      "label": "Tempo che ti manca",
+      "leftMany": "Ti mancano",
+      "leftOne": "Ti manca",
+      "hoursMany": "{h} ore",
+      "hoursOne": "1 ora",
+      "minutes": "{m} min",
+      "and": "e",
+      "allSeen": "Hai visto tutto: sei pronto!"
     },
     "ready": {
       "meterLabel": "Sei pronto al",
@@ -74,13 +48,10 @@ export const I18N = {
       "kicker": "SEI PRONTO AL",
       "pre": "PER",
       "doom": "DOOMSDAY",
-      "statMissingMany": "Ti mancano {n} titoli essenziali",
-      "statMissingOne": "Ti manca 1 titolo essenziale",
-      "statAll": "Hai visto tutti i titoli essenziali.",
+      "statMissingMany": "Ti mancano {n} titoli",
+      "statMissingOne": "Ti manca 1 titolo",
+      "statAll": "Hai visto tutti i titoli.",
       "dateLong": "AL CINEMA DAL 18 DICEMBRE 2026",
-      "listMore": "+{n} riassunti da 2 min",
-      "listRecapsOnly": "Leggi i riassunti da 2 min dei titoli che ti mancano.",
-      "cta": "Fai anche tu il piano di recupero",
       "legal": "Progetto di fan · non affiliato a Marvel/Disney",
       "shareText": "Sono pronto al {n}% per Avengers: Doomsday. E tu?",
       "shareTitle": "Pronto per Doomsday",
@@ -88,24 +59,51 @@ export const I18N = {
       "tier0": "Recluta",
       "tier1": "Agente",
       "tier2": "Veterano",
-      "tier3": "Avenger"
+      "tier3": "Avenger",
+      "leftSuffix": "da guardare"
     },
     "footer": {
       "fanNote": "Progetto di fan, non affiliato a Marvel né a Disney.",
       "disclaimer": "Sito non ufficiale, non approvato da Marvel Studios o The Walt Disney Company. Marvel, Avengers e i titoli citati sono marchi dei rispettivi proprietari. Le locandine appartengono ai rispettivi titolari e sono usate solo a scopo illustrativo.",
-      "sources": "Dati verificati il {date} su Marvel.com e Wikipedia (durate delle serie approssimate). Locandine da TMDB."
+      "sources": "Durate verificate il {date} su Wikipedia. Locandine da TMDB."
     },
     "lang": {
       "label": "Lingua"
     },
     "sheet": {
       "close": "Chiudi"
+    },
+    "list": {
+      "label": "Film e serie da vedere, in ordine",
+      "hint": "Tocca un titolo per segnarlo come visto.",
+      "count": "{seen} di {total} visti",
+      "reset": "Azzera",
+      "resetConfirm": "Vuoi cancellare tutti i titoli segnati come visti?"
+    },
+    "row": {
+      "seenStamp": "Visto",
+      "seen": "Visto",
+      "toSee": "Da vedere"
+    },
+    "missed": {
+      "title": "Cosa ti sei perso",
+      "intro": "Il riassunto dei titoli che non hai ancora segnato come visti.",
+      "spoiler": "I riassunti svelano le trame dei film precedenti, non quella di Doomsday.",
+      "ready": "Sei pronto per Doomsday!",
+      "readyText": "Hai visto tutti i titoli della lista."
+    },
+    "runtime": {
+      "film": "{h} h {m} min",
+      "filmHours": "{h} h",
+      "filmMin": "{m} min",
+      "series": "Serie · {h} h {m} min",
+      "seriesHours": "Serie · {h} h"
     }
   },
   "en": {
     "meta": {
-      "title": "Ready for Doomsday? Tap the posters you've seen",
-      "description": "Tap the posters of the Marvel films and series you've already seen and find out how ready you are for Avengers: Doomsday. Hours slider, tiny recaps and a shareable card."
+      "title": "Ready for Doomsday? Mark the films you've seen",
+      "description": "Mark the Marvel films and series you've already seen in the list: find out how many hours you still need for Avengers: Doomsday and read the recap of what you missed."
     },
     "skip": "Skip to content",
     "brand": "Ready for Doomsday",
@@ -118,41 +116,15 @@ export const I18N = {
       "titlePre": "Are you ready for",
       "titleDoom": "Doomsday?"
     },
-    "grid": {
-      "label": "Posters",
-      "legend": "Essential",
-      "count": "{seen}/{total}",
-      "countLabel": "{seen} of {total} essential titles seen",
-      "reset": "Reset",
-      "resetConfirm": "Delete seen titles, read recaps and hours?",
-      "spoiler": "The cards reveal plots of the previous films, not of Doomsday."
-    },
-    "poster": {
-      "seenStamp": "Seen",
-      "essential": "Essential",
-      "readBadge": "Recap read",
-      "descSeen": "Seen",
-      "descToSee": "To watch",
-      "descWatch": "In your plan, number {n}",
-      "descExtra": "Extra if you have time left",
-      "descOut": "Not in your plan: read the recap",
-      "info": "Recap: {title}",
-      "close": "Back to the poster",
-      "read": "Read"
-    },
     "dock": {
-      "label": "Hours available",
-      "unit": "h",
-      "minus": "Half an hour less",
-      "plus": "Half an hour more",
-      "summary": "{n} titles · {p}%",
-      "summaryOne": "1 title · {p}%",
-      "summaryNone": "Recaps · {p}%",
-      "valueText": "{h} hours: {n} titles in your plan, expected readiness {p} percent"
-    },
-    "finale": {
-      "text": "You're ready!",
-      "cta": "Create the card"
+      "label": "Time you still need",
+      "leftMany": "You still need",
+      "leftOne": "You still need",
+      "hoursMany": "{h} hours",
+      "hoursOne": "1 hour",
+      "minutes": "{m} min",
+      "and": "and",
+      "allSeen": "You've seen everything: you're ready!"
     },
     "ready": {
       "meterLabel": "Ready at",
@@ -175,13 +147,10 @@ export const I18N = {
       "kicker": "YOU ARE",
       "pre": "READY FOR",
       "doom": "DOOMSDAY",
-      "statMissingMany": "{n} essential titles to go",
-      "statMissingOne": "1 essential title to go",
-      "statAll": "You've seen all the essential titles.",
+      "statMissingMany": "{n} titles to go",
+      "statMissingOne": "1 title to go",
+      "statAll": "You've seen every title.",
       "dateLong": "IN THEATERS DECEMBER 18, 2026",
-      "listMore": "+{n} 2-min recaps",
-      "listRecapsOnly": "Read the 2-min recaps of the titles you're missing.",
-      "cta": "Make your own catch-up plan",
       "legal": "Fan project · not affiliated with Marvel/Disney",
       "shareText": "I'm {n}% ready for Avengers: Doomsday. What about you?",
       "shareTitle": "Ready for Doomsday",
@@ -189,21 +158,48 @@ export const I18N = {
       "tier0": "Recruit",
       "tier1": "Agent",
       "tier2": "Veteran",
-      "tier3": "Avenger"
+      "tier3": "Avenger",
+      "leftSuffix": "left to watch"
     },
     "footer": {
       "fanNote": "Fan project, not affiliated with Marvel or Disney.",
       "disclaimer": "Unofficial fan site, not endorsed by Marvel Studios or The Walt Disney Company. Marvel, Avengers and the titles mentioned are trademarks of their respective owners. Posters belong to their respective owners and are used for illustration only.",
-      "sources": "Data checked on {date} on Marvel.com and Wikipedia (series runtimes are approximate). Posters from TMDB."
+      "sources": "Runtimes checked on {date} on Wikipedia. Posters from TMDB."
     },
     "sheet": {
       "close": "Close"
+    },
+    "list": {
+      "label": "Films and series to watch, in order",
+      "hint": "Tap a title to mark it as seen.",
+      "count": "{seen} of {total} seen",
+      "reset": "Reset",
+      "resetConfirm": "Delete all titles marked as seen?"
+    },
+    "row": {
+      "seenStamp": "Seen",
+      "seen": "Seen",
+      "toSee": "To watch"
+    },
+    "missed": {
+      "title": "What you missed",
+      "intro": "A recap of the titles you haven't marked as seen yet.",
+      "spoiler": "The recaps reveal plots of the previous films, not of Doomsday.",
+      "ready": "You're ready for Doomsday!",
+      "readyText": "You've seen every title on the list."
+    },
+    "runtime": {
+      "film": "{h} h {m} min",
+      "filmHours": "{h} h",
+      "filmMin": "{m} min",
+      "series": "Series · {h} h {m} min",
+      "seriesHours": "Series · {h} h"
     }
   },
   "es": {
     "meta": {
-      "title": "¿Listo para Doomsday? Toca los pósters que ya has visto",
-      "description": "Toca los pósters de las películas y series de Marvel que ya has visto y descubre cuánto te falta para Avengers: Doomsday. Control de horas, resúmenes breves y una tarjeta para compartir."
+      "title": "¿Listo para Doomsday? Marca las películas que has visto",
+      "description": "Marca en la lista las películas y series de Marvel que ya has visto: descubre cuántas horas te faltan para Avengers: Doomsday y lee el resumen de lo que te has perdido."
     },
     "skip": "Saltar al contenido",
     "brand": "Listo para Doomsday",
@@ -216,41 +212,15 @@ export const I18N = {
       "titlePre": "¿Estás listo para",
       "titleDoom": "Doomsday?"
     },
-    "grid": {
-      "label": "Pósters",
-      "legend": "Esencial",
-      "count": "{seen}/{total}",
-      "countLabel": "{seen} de {total} títulos esenciales vistos",
-      "reset": "Borrar",
-      "resetConfirm": "¿Quieres borrar los títulos vistos, los resúmenes leídos y las horas?",
-      "spoiler": "Las fichas revelan tramas de las películas anteriores, no la de Doomsday."
-    },
-    "poster": {
-      "seenStamp": "Visto",
-      "essential": "Esencial",
-      "readBadge": "Resumen leído",
-      "descSeen": "Visto",
-      "descToSee": "Por ver",
-      "descWatch": "En tu plan, número {n}",
-      "descExtra": "Extra si te sobra tiempo",
-      "descOut": "Fuera de tu plan: lee el resumen",
-      "info": "Resumen: {title}",
-      "close": "Volver al póster",
-      "read": "Leído"
-    },
     "dock": {
-      "label": "Horas disponibles",
-      "unit": "h",
-      "minus": "Media hora menos",
-      "plus": "Media hora más",
-      "summary": "{n} títulos · {p}%",
-      "summaryOne": "1 título · {p}%",
-      "summaryNone": "Resúmenes · {p}%",
-      "valueText": "{h} horas: {n} títulos en tu plan, preparación prevista {p} por ciento"
-    },
-    "finale": {
-      "text": "¡Estás listo!",
-      "cta": "Crear la tarjeta"
+      "label": "Tiempo que te falta",
+      "leftMany": "Te faltan",
+      "leftOne": "Te falta",
+      "hoursMany": "{h} horas",
+      "hoursOne": "1 hora",
+      "minutes": "{m} min",
+      "and": "y",
+      "allSeen": "Lo has visto todo: ¡estás listo!"
     },
     "ready": {
       "meterLabel": "Listo al",
@@ -273,13 +243,10 @@ export const I18N = {
       "kicker": "ESTÁS LISTO AL",
       "pre": "PARA",
       "doom": "DOOMSDAY",
-      "statMissingMany": "Te faltan {n} títulos esenciales",
-      "statMissingOne": "Te falta 1 título esencial",
-      "statAll": "Has visto todos los títulos esenciales.",
+      "statMissingMany": "Te faltan {n} títulos",
+      "statMissingOne": "Te falta 1 título",
+      "statAll": "Has visto todos los títulos.",
       "dateLong": "EN CINES EL 18 DE DICIEMBRE DE 2026",
-      "listMore": "+{n} resúmenes de 2 min",
-      "listRecapsOnly": "Lee los resúmenes de 2 min de los títulos que te faltan.",
-      "cta": "Haz también tu plan de repaso",
       "legal": "Proyecto de fans · sin afiliación con Marvel/Disney",
       "shareText": "Estoy listo al {n}% para Avengers: Doomsday. ¿Y tú?",
       "shareTitle": "Listo para Doomsday",
@@ -287,21 +254,48 @@ export const I18N = {
       "tier0": "Recluta",
       "tier1": "Agente",
       "tier2": "Veterano",
-      "tier3": "Vengador"
+      "tier3": "Vengador",
+      "leftSuffix": "por ver"
     },
     "footer": {
       "fanNote": "Proyecto de fans, sin afiliación con Marvel ni Disney.",
       "disclaimer": "Sitio no oficial, no aprobado por Marvel Studios ni The Walt Disney Company. Marvel, Avengers y los títulos citados son marcas de sus respectivos propietarios. Los pósters pertenecen a sus respectivos titulares y se usan solo como ilustración.",
-      "sources": "Datos comprobados el {date} en Marvel.com y Wikipedia (duraciones de las series aproximadas). Pósters de TMDB."
+      "sources": "Duraciones comprobadas el {date} en Wikipedia. Pósters de TMDB."
     },
     "sheet": {
       "close": "Cerrar"
+    },
+    "list": {
+      "label": "Películas y series por ver, en orden",
+      "hint": "Toca un título para marcarlo como visto.",
+      "count": "{seen} de {total} vistos",
+      "reset": "Borrar",
+      "resetConfirm": "¿Quieres borrar todos los títulos marcados como vistos?"
+    },
+    "row": {
+      "seenStamp": "Visto",
+      "seen": "Visto",
+      "toSee": "Por ver"
+    },
+    "missed": {
+      "title": "Lo que te has perdido",
+      "intro": "El resumen de los títulos que aún no has marcado como vistos.",
+      "spoiler": "Los resúmenes revelan tramas de las películas anteriores, no la de Doomsday.",
+      "ready": "¡Estás listo para Doomsday!",
+      "readyText": "Has visto todos los títulos de la lista."
+    },
+    "runtime": {
+      "film": "{h} h {m} min",
+      "filmHours": "{h} h",
+      "filmMin": "{m} min",
+      "series": "Serie · {h} h {m} min",
+      "seriesHours": "Serie · {h} h"
     }
   },
   "fr": {
     "meta": {
-      "title": "Prêt pour Doomsday ? Touche les affiches que tu as vues",
-      "description": "Touche les affiches des films et séries Marvel que tu as déjà vus et découvre ton niveau de préparation pour Avengers: Doomsday. Curseur d'heures, résumés ultra courts et carte à partager."
+      "title": "Prêt pour Doomsday ? Coche les films que tu as vus",
+      "description": "Coche dans la liste les films et séries Marvel que tu as déjà vus : découvre combien d'heures il te reste pour Avengers: Doomsday et lis le résumé de ce que tu as manqué."
     },
     "skip": "Aller au contenu",
     "brand": "Prêt pour Doomsday",
@@ -314,41 +308,15 @@ export const I18N = {
       "titlePre": "Es-tu prêt pour",
       "titleDoom": "Doomsday ?"
     },
-    "grid": {
-      "label": "Affiches",
-      "legend": "Essentiel",
-      "count": "{seen}/{total}",
-      "countLabel": "{seen} titres essentiels vus sur {total}",
-      "reset": "Effacer",
-      "resetConfirm": "Effacer les titres vus, les résumés lus et les heures ?",
-      "spoiler": "Les fiches dévoilent l'intrigue des films précédents, pas celle de Doomsday."
-    },
-    "poster": {
-      "seenStamp": "Vu",
-      "essential": "Essentiel",
-      "readBadge": "Résumé lu",
-      "descSeen": "Vu",
-      "descToSee": "À voir",
-      "descWatch": "Dans ton plan, numéro {n}",
-      "descExtra": "Bonus s'il te reste du temps",
-      "descOut": "Hors plan : lis le résumé",
-      "info": "Résumé : {title}",
-      "close": "Retour à l'affiche",
-      "read": "Lu"
-    },
     "dock": {
-      "label": "Heures disponibles",
-      "unit": "h",
-      "minus": "Une demi-heure de moins",
-      "plus": "Une demi-heure de plus",
-      "summary": "{n} titres · {p} %",
-      "summaryOne": "1 titre · {p} %",
-      "summaryNone": "Résumés · {p} %",
-      "valueText": "{h} heures : {n} titres dans ton plan, préparation prévue {p} pour cent"
-    },
-    "finale": {
-      "text": "Tu es prêt !",
-      "cta": "Créer la carte"
+      "label": "Temps qu'il te reste",
+      "leftMany": "Il te reste",
+      "leftOne": "Il te reste",
+      "hoursMany": "{h} heures",
+      "hoursOne": "1 heure",
+      "minutes": "{m} min",
+      "and": "et",
+      "allSeen": "Tu as tout vu : tu es prêt !"
     },
     "ready": {
       "meterLabel": "Prêt à",
@@ -371,13 +339,10 @@ export const I18N = {
       "kicker": "TU ES PRÊT À",
       "pre": "POUR",
       "doom": "DOOMSDAY",
-      "statMissingMany": "Il te manque {n} titres essentiels",
-      "statMissingOne": "Il te manque 1 titre essentiel",
-      "statAll": "Tu as vu tous les titres essentiels.",
+      "statMissingMany": "Il te manque {n} titres",
+      "statMissingOne": "Il te manque 1 titre",
+      "statAll": "Tu as vu tous les titres.",
       "dateLong": "AU CINÉMA LE 18 DÉCEMBRE 2026",
-      "listMore": "+{n} résumés de 2 min",
-      "listRecapsOnly": "Lis les résumés de 2 min des titres qui te manquent.",
-      "cta": "Fais toi aussi ton plan de rattrapage",
       "legal": "Projet de fans · non affilié à Marvel/Disney",
       "shareText": "Je suis prêt à {n} % pour Avengers: Doomsday. Et toi ?",
       "shareTitle": "Prêt pour Doomsday",
@@ -385,21 +350,48 @@ export const I18N = {
       "tier0": "Recrue",
       "tier1": "Agent",
       "tier2": "Vétéran",
-      "tier3": "Avenger"
+      "tier3": "Avenger",
+      "leftSuffix": "à voir"
     },
     "footer": {
       "fanNote": "Projet de fans, non affilié à Marvel ni à Disney.",
       "disclaimer": "Site non officiel, non approuvé par Marvel Studios ni par The Walt Disney Company. Marvel, Avengers et les titres cités sont des marques de leurs propriétaires respectifs. Les affiches appartiennent à leurs titulaires respectifs et ne servent qu'à illustrer.",
-      "sources": "Données vérifiées le {date} sur Marvel.com et Wikipédia (durées des séries approximatives). Affiches : TMDB."
+      "sources": "Durées vérifiées le {date} sur Wikipédia. Affiches : TMDB."
     },
     "sheet": {
       "close": "Fermer"
+    },
+    "list": {
+      "label": "Films et séries à voir, dans l'ordre",
+      "hint": "Touche un titre pour le marquer comme vu.",
+      "count": "{seen} sur {total} vus",
+      "reset": "Effacer",
+      "resetConfirm": "Effacer tous les titres marqués comme vus ?"
+    },
+    "row": {
+      "seenStamp": "Vu",
+      "seen": "Vu",
+      "toSee": "À voir"
+    },
+    "missed": {
+      "title": "Ce que tu as manqué",
+      "intro": "Le résumé des titres que tu n'as pas encore marqués comme vus.",
+      "spoiler": "Les résumés dévoilent l'intrigue des films précédents, pas celle de Doomsday.",
+      "ready": "Tu es prêt pour Doomsday !",
+      "readyText": "Tu as vu tous les titres de la liste."
+    },
+    "runtime": {
+      "film": "{h} h {m} min",
+      "filmHours": "{h} h",
+      "filmMin": "{m} min",
+      "series": "Série · {h} h {m} min",
+      "seriesHours": "Série · {h} h"
     }
   },
   "de": {
     "meta": {
-      "title": "Bereit für Doomsday? Tippe die Poster an, die du gesehen hast",
-      "description": "Tippe die Poster der Marvel-Filme und -Serien an, die du schon gesehen hast, und finde heraus, wie bereit du für Avengers: Doomsday bist. Stunden-Regler, Mini-Zusammenfassungen und teilbare Karte."
+      "title": "Bereit für Doomsday? Markiere die Filme, die du gesehen hast",
+      "description": "Markiere in der Liste die Marvel-Filme und -Serien, die du schon gesehen hast: Finde heraus, wie viele Stunden dir für Avengers: Doomsday noch fehlen, und lies die Zusammenfassung dessen, was du verpasst hast."
     },
     "skip": "Zum Inhalt springen",
     "brand": "Bereit für Doomsday",
@@ -412,41 +404,15 @@ export const I18N = {
       "titlePre": "Bist du bereit für",
       "titleDoom": "Doomsday?"
     },
-    "grid": {
-      "label": "Poster",
-      "legend": "Wichtig",
-      "count": "{seen}/{total}",
-      "countLabel": "{seen} von {total} wichtigen Titeln gesehen",
-      "reset": "Zurücksetzen",
-      "resetConfirm": "Gesehene Titel, gelesene Zusammenfassungen und Stunden löschen?",
-      "spoiler": "Die Karten verraten Handlungen der früheren Filme, nicht die von Doomsday."
-    },
-    "poster": {
-      "seenStamp": "Gesehen",
-      "essential": "Wichtig",
-      "readBadge": "Zusammenfassung gelesen",
-      "descSeen": "Gesehen",
-      "descToSee": "Noch anzusehen",
-      "descWatch": "In deinem Plan, Nummer {n}",
-      "descExtra": "Extra, wenn noch Zeit bleibt",
-      "descOut": "Nicht im Plan: lies die Zusammenfassung",
-      "info": "Zusammenfassung: {title}",
-      "close": "Zurück zum Poster",
-      "read": "Gelesen"
-    },
     "dock": {
-      "label": "Verfügbare Stunden",
-      "unit": "h",
-      "minus": "Eine halbe Stunde weniger",
-      "plus": "Eine halbe Stunde mehr",
-      "summary": "{n} Titel · {p} %",
-      "summaryOne": "1 Titel · {p} %",
-      "summaryNone": "Texte · {p} %",
-      "valueText": "{h} Stunden: {n} Titel im Plan, erwartete Bereitschaft {p} Prozent"
-    },
-    "finale": {
-      "text": "Du bist bereit!",
-      "cta": "Karte erstellen"
+      "label": "Zeit, die dir noch fehlt",
+      "leftMany": "Dir fehlen noch",
+      "leftOne": "Dir fehlt noch",
+      "hoursMany": "{h} Stunden",
+      "hoursOne": "1 Stunde",
+      "minutes": "{m} Min.",
+      "and": "und",
+      "allSeen": "Du hast alles gesehen: du bist bereit!"
     },
     "ready": {
       "meterLabel": "Bereit zu",
@@ -469,13 +435,10 @@ export const I18N = {
       "kicker": "DU BIST ZU",
       "pre": "BEREIT FÜR",
       "doom": "DOOMSDAY",
-      "statMissingMany": "Dir fehlen {n} wichtige Titel",
-      "statMissingOne": "Dir fehlt 1 wichtiger Titel",
-      "statAll": "Du hast alle wichtigen Titel gesehen.",
+      "statMissingMany": "Dir fehlen {n} Titel",
+      "statMissingOne": "Dir fehlt 1 Titel",
+      "statAll": "Du hast alle Titel gesehen.",
       "dateLong": "AB 18. DEZEMBER 2026 IM KINO",
-      "listMore": "+{n} Kurzfassungen à 2 Min.",
-      "listRecapsOnly": "Lies die 2-Minuten-Zusammenfassungen der fehlenden Titel.",
-      "cta": "Mach auch du deinen Aufholplan",
       "legal": "Fan-Projekt · nicht mit Marvel/Disney verbunden",
       "shareText": "Ich bin zu {n} % bereit für Avengers: Doomsday. Und du?",
       "shareTitle": "Bereit für Doomsday",
@@ -483,21 +446,48 @@ export const I18N = {
       "tier0": "Rekrut",
       "tier1": "Agent",
       "tier2": "Veteran",
-      "tier3": "Avenger"
+      "tier3": "Avenger",
+      "leftSuffix": "noch anzusehen"
     },
     "footer": {
       "fanNote": "Fan-Projekt, nicht mit Marvel oder Disney verbunden.",
       "disclaimer": "Inoffizielle Fanseite, nicht von Marvel Studios oder The Walt Disney Company genehmigt. Marvel, Avengers und die genannten Titel sind Marken ihrer jeweiligen Inhaber. Die Poster gehören ihren jeweiligen Rechteinhabern und dienen nur der Illustration.",
-      "sources": "Daten geprüft am {date} auf Marvel.com und Wikipedia (Laufzeiten der Serien ungefähr). Poster von TMDB."
+      "sources": "Laufzeiten geprüft am {date} auf Wikipedia. Poster von TMDB."
     },
     "sheet": {
       "close": "Schließen"
+    },
+    "list": {
+      "label": "Filme und Serien zum Ansehen, der Reihe nach",
+      "hint": "Tippe einen Titel an, um ihn als gesehen zu markieren.",
+      "count": "{seen} von {total} gesehen",
+      "reset": "Zurücksetzen",
+      "resetConfirm": "Alle als gesehen markierten Titel löschen?"
+    },
+    "row": {
+      "seenStamp": "Gesehen",
+      "seen": "Gesehen",
+      "toSee": "Noch anzusehen"
+    },
+    "missed": {
+      "title": "Was du verpasst hast",
+      "intro": "Die Zusammenfassung der Titel, die du noch nicht als gesehen markiert hast.",
+      "spoiler": "Die Zusammenfassungen verraten Handlungen der früheren Filme, nicht die von Doomsday.",
+      "ready": "Du bist bereit für Doomsday!",
+      "readyText": "Du hast alle Titel der Liste gesehen."
+    },
+    "runtime": {
+      "film": "{h} Std. {m} Min.",
+      "filmHours": "{h} Std.",
+      "filmMin": "{m} Min.",
+      "series": "Serie · {h} Std. {m} Min.",
+      "seriesHours": "Serie · {h} Std."
     }
   },
   "pt": {
     "meta": {
-      "title": "Pronto para Doomsday? Toque nos pôsteres que você já viu",
-      "description": "Toque nos pôsteres dos filmes e séries da Marvel que você já viu e descubra o quanto está pronto para Vingadores: Doomsday. Controle de horas, resumos curtinhos e um cartão para compartilhar."
+      "title": "Pronto para Doomsday? Marque os filmes que você já viu",
+      "description": "Marque na lista os filmes e séries da Marvel que você já viu: descubra quantas horas faltam para Vingadores: Doomsday e leia o resumo do que você perdeu."
     },
     "skip": "Pular para o conteúdo",
     "brand": "Pronto para Doomsday",
@@ -510,41 +500,15 @@ export const I18N = {
       "titlePre": "Você está pronto para",
       "titleDoom": "Doomsday?"
     },
-    "grid": {
-      "label": "Pôsteres",
-      "legend": "Essencial",
-      "count": "{seen}/{total}",
-      "countLabel": "{seen} de {total} títulos essenciais vistos",
-      "reset": "Zerar",
-      "resetConfirm": "Quer apagar os títulos vistos, os resumos lidos e as horas?",
-      "spoiler": "As fichas revelam a trama dos filmes anteriores, não a de Doomsday."
-    },
-    "poster": {
-      "seenStamp": "Visto",
-      "essential": "Essencial",
-      "readBadge": "Resumo lido",
-      "descSeen": "Visto",
-      "descToSee": "Para ver",
-      "descWatch": "No seu plano, número {n}",
-      "descExtra": "Extra se sobrar tempo",
-      "descOut": "Fora do plano: leia o resumo",
-      "info": "Resumo: {title}",
-      "close": "Voltar ao pôster",
-      "read": "Lido"
-    },
     "dock": {
-      "label": "Horas disponíveis",
-      "unit": "h",
-      "minus": "Meia hora a menos",
-      "plus": "Meia hora a mais",
-      "summary": "{n} títulos · {p}%",
-      "summaryOne": "1 título · {p}%",
-      "summaryNone": "Resumos · {p}%",
-      "valueText": "{h} horas: {n} títulos no plano, preparação prevista de {p} por cento"
-    },
-    "finale": {
-      "text": "Você está pronto!",
-      "cta": "Criar o cartão"
+      "label": "Tempo que falta",
+      "leftMany": "Faltam",
+      "leftOne": "Falta",
+      "hoursMany": "{h} horas",
+      "hoursOne": "1 hora",
+      "minutes": "{m} min",
+      "and": "e",
+      "allSeen": "Você viu tudo: está pronto!"
     },
     "ready": {
       "meterLabel": "Pronto em",
@@ -567,13 +531,10 @@ export const I18N = {
       "kicker": "VOCÊ ESTÁ",
       "pre": "PRONTO PARA",
       "doom": "DOOMSDAY",
-      "statMissingMany": "Faltam {n} títulos essenciais",
-      "statMissingOne": "Falta 1 título essencial",
-      "statAll": "Você viu todos os títulos essenciais.",
+      "statMissingMany": "Faltam {n} títulos",
+      "statMissingOne": "Falta 1 título",
+      "statAll": "Você viu todos os títulos.",
       "dateLong": "NOS CINEMAS EM 18 DE DEZEMBRO DE 2026",
-      "listMore": "+{n} resumos de 2 min",
-      "listRecapsOnly": "Leia os resumos de 2 min dos títulos que faltam.",
-      "cta": "Faça também o seu plano de recuperação",
       "legal": "Projeto de fãs · sem afiliação com Marvel/Disney",
       "shareText": "Estou {n}% pronto para Vingadores: Doomsday. E você?",
       "shareTitle": "Pronto para Doomsday",
@@ -581,20 +542,46 @@ export const I18N = {
       "tier0": "Recruta",
       "tier1": "Agente",
       "tier2": "Veterano",
-      "tier3": "Vingador"
+      "tier3": "Vingador",
+      "leftSuffix": "para assistir"
     },
     "footer": {
       "fanNote": "Projeto de fãs, sem afiliação com a Marvel ou a Disney.",
       "disclaimer": "Site não oficial, não aprovado pela Marvel Studios nem pela The Walt Disney Company. Marvel, Vingadores e os títulos citados são marcas de seus respectivos proprietários. Os pôsteres pertencem aos respectivos titulares e são usados apenas para ilustração.",
-      "sources": "Dados verificados em {date} na Marvel.com e na Wikipédia (durações das séries aproximadas). Pôsteres do TMDB."
+      "sources": "Durações verificadas em {date} na Wikipédia. Pôsteres do TMDB."
     },
     "sheet": {
       "close": "Fechar"
+    },
+    "list": {
+      "label": "Filmes e séries para assistir, em ordem",
+      "hint": "Toque em um título para marcá-lo como visto.",
+      "count": "{seen} de {total} vistos",
+      "reset": "Zerar",
+      "resetConfirm": "Quer apagar todos os títulos marcados como vistos?"
+    },
+    "row": {
+      "seenStamp": "Visto",
+      "seen": "Visto",
+      "toSee": "Para ver"
+    },
+    "missed": {
+      "title": "O que você perdeu",
+      "intro": "O resumo dos títulos que você ainda não marcou como vistos.",
+      "spoiler": "Os resumos revelam a trama dos filmes anteriores, não a de Doomsday.",
+      "ready": "Você está pronto para Doomsday!",
+      "readyText": "Você viu todos os títulos da lista."
+    },
+    "runtime": {
+      "film": "{h} h {m} min",
+      "filmHours": "{h} h",
+      "filmMin": "{m} min",
+      "series": "Série · {h} h {m} min",
+      "seriesHours": "Série · {h} h"
     }
   }
 };
 
-/** Lingue disponibili: codice breve per il selettore, nome nella lingua stessa, tag per <html lang> e Intl. */
 export const LANGS = [
   { code: "it", short: "IT", name: "Italiano", tag: "it" },
   { code: "en", short: "EN", name: "English", tag: "en" },

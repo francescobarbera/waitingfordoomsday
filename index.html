@@ -6,8 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0A0E0C">
-  <title>Pronto per Doomsday? Tocca le locandine che hai visto</title>
-  <meta name="description" content="Tocca le locandine dei film e delle serie Marvel che hai già visto e scopri quanto sei pronto per Avengers: Doomsday. Slider delle ore, riassunti brevissimi e card da condividere.">
+  <title>Pronto per Doomsday? Segna i film che hai visto</title>
+  <meta name="description" content="Segna nella lista i film e le serie Marvel che hai già visto: scopri quante ore ti mancano per Avengers: Doomsday e leggi il riassunto di quelli che ti sei perso.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230A0E0C'/%3E%3Cpath d='M16 3l13 13-13 13L3 16z' fill='none' stroke='%23F0D27E' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23C9A44C'/%3E%3C/svg%3E">
   <script src="js/boot.js"></script>
   <link rel="preload" href="fonts/cinzel-var-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -71,16 +71,30 @@
   </section>
 
   <main id="main">
-    <section class="section" aria-labelledby="grid-h">
-      <div class="wrap gridwrap">
-        <h2 class="sr-only" id="grid-h" data-i18n="grid.label">Locandine</h2>
-        <div class="gridbar">
-          <span class="legend"><svg class="ic ic--sm" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1l7 7-7 7-7-7z" fill="currentColor"/></svg><span data-i18n="grid.legend">Essenziale</span></span>
-          <span class="count" id="count" role="status"></span>
-          <button type="button" class="btn ghost" id="reset" data-i18n="grid.reset">Azzera</button>
+    <section class="section" aria-labelledby="list-h">
+      <div class="wrap">
+        <div class="listbar">
+          <div>
+            <h2 class="listbar__title" id="list-h" data-i18n="list.label">Film e serie da vedere, in ordine</h2>
+            <p class="listbar__hint" data-i18n="list.hint">Tocca un titolo per segnarlo come visto.</p>
+          </div>
+          <button type="button" class="btn ghost" id="reset" data-i18n="list.reset">Azzera</button>
         </div>
-        <ul class="grid" id="grid"></ul>
-        <p class="fine" data-i18n="grid.spoiler">Le schede svelano le trame dei film precedenti, non quella di Doomsday.</p>
+        <p class="count" id="count" role="status"></p>
+        <ol class="list" id="list"></ol>
+      </div>
+    </section>
+
+    <section class="section missed" id="missed" aria-labelledby="missed-h">
+      <div class="wrap">
+        <h2 class="missed__title" id="missed-h" data-i18n="missed.title">Cosa ti sei perso</h2>
+        <p class="missed__intro" id="missed-intro" data-i18n="missed.intro">Il riassunto dei titoli che non hai ancora segnato come visti.</p>
+        <ol class="missed__list" id="missed-list"></ol>
+        <div class="missed__ready" id="missed-ready" hidden>
+          <p class="missed__ready-title" data-i18n="missed.ready">Sei pronto per Doomsday!</p>
+          <p data-i18n="missed.readyText">Hai visto tutti i titoli della lista.</p>
+        </div>
+        <p class="fine" id="missed-spoiler" data-i18n="missed.spoiler">I riassunti svelano le trame dei film precedenti, non quella di Doomsday.</p>
       </div>
     </section>
   </main>
@@ -92,39 +106,10 @@
     </div>
   </footer>
 
-  <div class="finale" id="finale" hidden>
-    <span class="finale__text" data-i18n="finale.text">Sei pronto!</span>
-    <button type="button" class="btn btn--primary pulse" id="finale-cta" data-i18n="finale.cta">Crea la card</button>
-  </div>
-
-  <div class="dock" id="dock" role="group" aria-label="Ore a disposizione" data-i18n-aria="dock.label">
+  <div class="dock" id="dock" role="group" aria-label="Tempo che ti manca" data-i18n-aria="dock.label">
     <div class="dock__in wrap">
-      <div class="dock__val" aria-hidden="true">
-        <span class="dock__num"><b id="hours-val">10</b><small data-i18n="dock.unit">h</small></span>
-        <span class="dock__sum" id="plan-info"></span>
-      </div>
-      <button class="dock__btn" type="button" id="hours-minus" aria-label="Meno mezz'ora" data-i18n-aria="dock.minus"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg></button>
-      <input class="dock__range" id="hours" type="range" min="0" max="48" step="0.5" value="10" aria-label="Ore a disposizione" data-i18n-aria="dock.label">
-      <button class="dock__btn" type="button" id="hours-plus" aria-label="Più mezz'ora" data-i18n-aria="dock.plus"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg></button>
+      <p class="dock__left" id="dock-left"></p>
       <button type="button" class="btn btn--primary dock__share" id="open-share" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg><span data-i18n="ready.share">Condividi</span></button>
-    </div>
-  </div>
-
-  <div class="recap" id="recap" hidden>
-    <div class="recap__backdrop" id="recap-backdrop"></div>
-    <div class="rcard" id="rcard" role="dialog" aria-modal="true" aria-labelledby="rcard-title">
-      <div class="rcard__flip">
-        <div class="rcard__face rcard__front" aria-hidden="true"><img id="rcard-img" alt="" width="342" height="513"></div>
-        <div class="rcard__face rcard__back">
-          <h2 class="rcard__title" id="rcard-title"></h2>
-          <p class="rcard__meta" id="rcard-meta"></p>
-          <p class="rcard__text" id="rcard-text" tabindex="0"></p>
-          <div class="rcard__actions">
-            <button type="button" class="back__btn back__read" id="rcard-read" aria-pressed="false"><span class="box" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square"/></svg></span><span id="rcard-read-label" data-i18n="poster.read">Letto</span></button>
-            <button type="button" class="back__btn back__close" id="rcard-close" aria-label="Torna alla locandina" data-i18n-aria="poster.close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg></button>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 

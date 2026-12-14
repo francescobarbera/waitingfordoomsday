@@ -2,7 +2,7 @@
 
 Pagina statica, **mobile first**, per prepararsi a *Avengers: Doomsday* (in sala dal 18 dicembre 2026 negli USA). Disponibile in italiano (predefinito), inglese, spagnolo, francese, tedesco e portoghese (Brasile).
 
-Una griglia di locandine ufficiali, una per titolo (le stagioni delle serie incluse): tocchi per segnare "visto" e la percentuale di prontezza sale in tempo reale. Uno slider delle ore accende e numera le locandine del piano più corto (1, 2, 3...) e spegne le altre. Ogni locandina ha un riassunto brevissimo (2-3 frasi) da girare e marcare come "letto" (vale metà). "Condividi" è sempre nella barra in basso: foglio con anteprima dal vivo e tre formati (Post 1080×1350, Story 1080×1920, Badge 1080×1080 trasparente), azioni Condividi (Web Share con file) e Scarica.
+Una lista semplice di tutti i 18 film e serie, in ordine di visione, ognuno con locandina, titolo, anno e durata. Si tocca una riga per segnarla come vista. La percentuale in alto è il progresso semplice (titoli visti su 18). La barra fissa in basso dice a parole quante ore mancano da guardare, cioè la somma delle durate di tutti i titoli non visti (per le serie la durata totale della stagione), per esempio «Ti mancano 27 ore e 30 min», e contiene il pulsante Condividi. In fondo, la sezione «Cosa ti sei perso» riassume in 2-3 frasi ogni titolo non ancora visto, in ordine, e si aggiorna subito; quando hai visto tutto mostra «Sei pronto per Doomsday!». Condividi apre un foglio con anteprima e tre formati (Post 1080×1350, Story 1080×1920, Badge 1080×1080 trasparente).
 
 Nessun framework, nessuna build, nessuna dipendenza a runtime: HTML + CSS + moduli JavaScript. Nessuna richiesta esterna (CSP `default-src 'self'`, nessuno stile inline).
 
@@ -25,15 +25,15 @@ css/style.css           layout mobile first e componenti
 fonts/                  woff2 self-hosted (Cinzel, Source Sans 3, Big Shoulders Display)
 assets/posters/         18 locandine WebP 342×513 + manifest.json (titolo → pagina e immagine di origine)
 js/boot.js              script bloccante: sceglie la lingua prima del primo paint
-js/main.js              interfaccia: griglia, tocco/pressione lunga, slider, riassunti, foglio di condivisione
-js/plan.js              logica pura: prontezza, piano più corto (testata)
+js/main.js              interfaccia: lista, barra delle ore mancanti, «Cosa ti sei perso», foglio di condivisione
+js/plan.js              logica pura: progresso, minuti mancanti, titoli non visti (testata)
 js/card.js              card su canvas: post, story, badge trasparente (legge i colori da theme.css)
 js/data.js              titoli, anni, durate, riassunti per lingua, titoli ufficiali localizzati
 js/i18n.js              tutte le stringhe per lingua (it, en, es, fr, de, pt) + LANGS, setLang, t
-js/storage.js           localStorage: adventures:v1 (visti, letti, ore) e adventures:lang
+js/storage.js           localStorage: adventures:v1 (titoli visti) e adventures:lang
 tools/sync-i18n.mjs     riscrive il testo statico di index.html da i18n.js
-tools/shots.py          genera gli screenshot mobile-first
-tests/*.test.mjs        test unitari (node --test): piano, dati, locandine, i18n, scelta lingua
+tools/shots.py          genera gli screenshot a 390px
+tests/*.test.mjs        test unitari (node --test): dati, durate, progresso, ore mancanti, locandine, i18n, scelta lingua
 tests/e2e.py            end-to-end con Playwright (Chrome)
 ```
 
@@ -43,27 +43,21 @@ tests/e2e.py            end-to-end con Playwright (Chrome)
 - Per aggiungere o correggere un testo: `js/i18n.js` (stesse chiavi in tutte le lingue, i segnaposto `{n}` devono coincidere: lo verifica `tests/i18n.test.mjs`), poi `node tools/sync-i18n.mjs`.
 - Riassunti: `text.<lingua>.recap` in `js/data.js` (2-3 frasi, massimo 240 caratteri). Titoli localizzati: campo `names`, con ripiego sul titolo inglese.
 
+## Durate
+
+Verificate il 14 dicembre 2026 su Wikipedia in inglese: il campo «Running time» della pagina di ogni film coincide con i valori usati. Per Loki si somma la durata di ogni episodio, presa dalla pagina dell'episodio: stagione 1 = 52+54+42+48+49+46 = 291 min; stagione 2 = 47+51+55+50+46+58 = 307 min. Totale dei 18 titoli: 2778 min (46 h 18 min).
+
 ## Locandine
 
 Scaricate da TMDB (themoviedb.org) a 342 px e salvate come WebP in `assets/posters/`; `manifest.json` riporta per ogni titolo la pagina TMDB e l'URL dell'immagine. Nessun hotlink. Le locandine appartengono ai rispettivi proprietari (lo dice il footer).
 
-## Punteggio
-
-Visto = 100%, riassunto letto = 50%, titoli essenziali con peso maggiore degli utili; la percentuale è arrotondata per difetto e arriva a 100 solo con tutti i titoli visti. Con tutti gli essenziali visti compare la festa e il pulsante per creare la card.
-
 ## Test
 
 ```bash
-node --test tests/*.test.mjs    # logica, dati, locandine, i18n, scelta lingua (Node 20+)
+node --test tests/*.test.mjs    # logica, dati, durate, locandine, i18n, scelta lingua (Node 20+)
 python3 tests/e2e.py            # end-to-end (serve playwright, Pillow e Chrome)
 python3 tools/shots.py          # screenshot in /workspace/adventures-shots
 ```
-
-L'e2e prova a 320/360/390 px: colonne (2 a 320, 3 da 360), nessun overflow, bersagli ≥ 44 px, dock sempre in basso con Condividi, tocco/persistenza, slider e numerazione, riassunti (pulsante, pressione lunga, tastiera), foglio di condivisione con i 3 PNG (dimensioni reali, trasparenza del badge), Web Share con file simulata, festa finale, auto-rilevamento e cambio di tutte le lingue, card di tutte le lingue senza testo fuori margine, movimento ridotto, nessuna richiesta esterna né errore in console.
-
-## Verifica dei dati
-
-Titoli, anni e durate controllati il 14 dicembre 2026 su Marvel.com «Countdown to Avengers: Doomsday» (via marvelmoviesorder.com) e Wikipedia. I titoli localizzati vengono dai collegamenti interlingua di Wikipedia. Le durate delle serie (Loki, 6 episodi a stagione) sono approssimate. La data del 18 dicembre è quella USA.
 
 ## Disclaimer
 

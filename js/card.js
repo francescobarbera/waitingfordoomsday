@@ -210,17 +210,6 @@ function fitFont(ctx, text, maxWidth, weight, size, family) {
   return s;
 }
 
-function statLines(d) {
-  // Riga principale + riga secondaria, coerenti con la nostra formula di prontezza.
-  let main, parts;
-  if (d.missing === 0) main = { text: t("card.statAll"), bolds: [] };
-  else {
-    const label = d.missing === 1 ? t("card.statMissingOne") : t("card.statMissingMany", { n: d.missing });
-    const time = fmt(d.missingMinutes);
-    main = { label, time };
-  }
-  return main;
-}
 function fmt(min) {
   const hh = Math.floor(min / 60), mm = Math.round(min % 60);
   if (hh && mm) return hh + " h " + String(mm).padStart(2, "0") + " min";
@@ -354,36 +343,8 @@ function drawStory(ctx, d, th) {
 
   centered(ctx, t("card.dateLong"), cx, 1456, "700 30px " + th.display, th.brassLight, 30 * 0.2);
 
-  // lista "da guardare per primi": primi 2 titoli del piano (o messaggio sui riassunti)
-  const rows = [];
-  if (d.next.length) {
-    d.next.slice(0, 2).forEach((title, i) => rows.push({ n: String(i + 1), title }));
-  }
-  let y = 1506;
-  if (!rows.length && d.missing > 0) {
-    centered(ctx, t("card.listRecapsOnly"), cx, y + 10, "600 34px " + th.body, th.text);
-  }
-  // se 3 righe, il blocco sale di 0 (il designer consente di salire di 60px): usiamo al massimo 2 titoli + riga "+N"
-  for (const r of rows) {
-    const tile = 52;
-    ctx.fillStyle = r.n === "+" ? "transparent" : th.accent;
-    ctx.save();
-    ctx.translate(96, y + 4);
-    const c = 10;
-    ctx.beginPath();
-    ctx.moveTo(c, 0); ctx.lineTo(tile - c, 0); ctx.lineTo(tile, c); ctx.lineTo(tile, tile - c); ctx.lineTo(tile - c, tile); ctx.lineTo(c, tile); ctx.lineTo(0, tile - c); ctx.lineTo(0, c); ctx.closePath();
-    if (r.n === "+") { ctx.strokeStyle = th.brass; ctx.lineWidth = 3; ctx.stroke(); } else { ctx.fill(); }
-    ctx.fillStyle = r.n === "+" ? th.brassLight : th.onAccent;
-    ctx.font = "900 44px " + th.numeric; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(r.n, tile / 2, tile / 2 + 2);
-    ctx.restore();
-    ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = th.text;
-    const label = r.n === "+" ? t("card.listMore", { n: r.more }) : r.title;
-    const s = fitFont(ctx, label, 888 - 52 - 24, "600", 34, th.body);
-    ctx.font = "600 " + s + "px " + th.body;
-    ctx.fillText(label, 96 + 52 + 24, y + 30);
-    y += 60;
-  }
+  // ore che mancano, sotto la data
+  if (d.missingMinutes > 0) centered(ctx, fmt(d.missingMinutes) + " " + t("card.leftSuffix"), cx, 1530, "700 40px " + th.body, th.text, 0, 880);
 
   centered(ctx, t("card.legal"), cx, 1634, "400 28px " + th.body, th.muted);
 }
@@ -434,7 +395,7 @@ function drawBadge(ctx, d, th) {
   centered(ctx, t("card.legal"), cx, 958, "600 22px " + th.body, rgba(th.onAccent, 0.8), 0, 620);
 }
 
-/** data: { percent, missing, missingMinutes, next[], ... } */
+/** data: { percent, missing (titoli non visti), missingMinutes (somma delle loro durate) } */
 export function drawCard(canvas, formatKey, data) {
   const f = FORMATS[formatKey];
   const th = readTheme();

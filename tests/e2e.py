@@ -1,12 +1,17 @@
 """Test end-to-end (Playwright, Chrome). Mobile first: telefono 390x844 e larghezze 320/360.
-Uso: python3 tests/e2e.py   (serve il sito su una porta libera, nessun server esterno)
+Uso: python3 tests/e2e.py
 """
-import base64, functools, http.server, io, os, socketserver, struct, sys, tempfile, threading
+import base64, functools, http.server, io, json, os, socketserver, sys, tempfile, threading
 from playwright.sync_api import sync_playwright
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHROME = "/usr/bin/google-chrome" if os.path.exists("/usr/bin/google-chrome") else None
+DATA = json.loads(__import__("subprocess").run(["node", "-e", "import('./js/data.js').then(m=>console.log(JSON.stringify(m.TITLES.map(t=>({id:t.id,runtime:t.runtime,order:t.order})))))"], cwd=ROOT, capture_output=True, text=True).stdout)
+DATA.sort(key=lambda t: t["order"])
+IDS = [t["id"] for t in DATA]
+RT = {t["id"]: t["runtime"] for t in DATA}
+TOTAL = sum(RT.values())
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -19,14 +24,15 @@ def check(name, cond, extra=""):
     results.append((bool(cond), name))
     print(("PASS " if cond else "FAIL ") + name + ((" -> " + str(extra)) if (extra != "" and not cond) else ""))
 
-CARD_PNG = "document.getElementById('card').toDataURL('image/png').split(',')[1]"
-def card_img(pg):
-    return Image.open(io.BytesIO(base64.b64decode(pg.evaluate(CARD_PNG)))).convert("RGBA")
+def hm(minutes):
+    return minutes // 60, minutes % 60
 
-def new_page(b, locale="it-IT", w=390, h=844, reduced=True, init=None, langs=None):
+def new_page(b, locale="it-IT", w=390, h=844, reduced=True, init=None, langs=None, seen=None, lang=None):
     ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, is_mobile=True, has_touch=True, locale=locale,
                         reduced_motion="reduce" if reduced else "no-preference", accept_downloads=True)
     if langs: ctx.add_init_script("Object.defineProperty(navigator,'languages',{get:()=>%s})" % langs)
+    if seen is not None: ctx.add_init_script("if(!localStorage.getItem('adventures:v1')) localStorage.setItem('adventures:v1', %s)" % json.dumps(json.dumps({"seen": seen})))
+    if lang: ctx.add_init_script("localStorage.setItem('adventures:lang', %s)" % json.dumps(lang))
     if init: ctx.add_init_script(init)
     pg = ctx.new_page()
     pg.problems = []
@@ -35,156 +41,117 @@ def new_page(b, locale="it-IT", w=390, h=844, reduced=True, init=None, langs=Non
     pg.on("pageerror", lambda e: pg.problems.append("PAGEERR " + str(e)))
     pg.on("request", lambda r: pg.hosts.add(r.url.split("/")[2]) if r.url.startswith("http") else None)
     pg.goto(URL)
-    pg.wait_for_selector("#grid .poster")
+    pg.wait_for_selector("#list .row")
     pg.wait_for_timeout(250)
     return pg
 
 def pct(pg): return int(pg.inner_text("#hero-pct"))
-def seen_ids(pg): return pg.evaluate("[...document.querySelectorAll('.poster[data-state=seen]')].map(e=>e.dataset.id)")
-def tap(pg, i): pg.locator("#grid .poster__hit").nth(i).click()
+def seen_ids(pg): return pg.evaluate("[...document.querySelectorAll('#list .row[data-state=seen]')].map(e=>e.dataset.id)")
+def tap(pg, i): pg.locator("#list .row__btn").nth(i).click()
+def dock(pg): return " ".join(pg.inner_text("#dock-left").split())
+def missed_ids(pg): return pg.evaluate("[...document.querySelectorAll('#missed-list .miss')].map(e=>e.dataset.id)")
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"]) if CHROME else p.chromium.launch(args=["--no-sandbox"])
 
     # ---------- layout mobile ----------
-    for w, cols in ((320, 2), (360, 3), (390, 3)):
+    for w in (320, 360, 390):
         pg = new_page(b, w=w, h=700)
-        tops = pg.evaluate("[...document.querySelectorAll('#grid .poster')].map(e=>Math.round(e.getBoundingClientRect().top+scrollY))")
-        n = sum(1 for t in tops if t == tops[0])
-        check("griglia a %dpx: %d colonne" % (w, cols), n == cols, n)
         check("%dpx: nessun scroll orizzontale" % w, pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
-        small = pg.evaluate("""() => [...document.querySelectorAll('button, input[type=range], .langbar__btn')].filter(e => e.offsetParent !== null || e.id==='share')
+        small = pg.evaluate("""() => [...document.querySelectorAll('button, .langbar__btn')].filter(e => e.offsetParent !== null)
             .map(e => { const r = e.getBoundingClientRect(); return [e.id || e.className || e.tagName, Math.round(r.width), Math.round(r.height)]; })
             .filter(x => x[1] > 0 && (x[1] < 44 || x[2] < 44))""")
         check("%dpx: tutti i bersagli toccabili >= 44px" % w, not small, small)
-        dock = pg.evaluate("(() => { const r = document.getElementById('dock').getBoundingClientRect(); const s = document.getElementById('open-share').getBoundingClientRect(); return [Math.round(r.bottom), innerHeight, s.top >= r.top, s.bottom <= r.bottom, s.width > 0] })()")
-        check("%dpx: dock sticky in basso con Condividi sempre visibile" % w, dock[0] == dock[1] and dock[2] and dock[3] and dock[4], dock)
-        if w == 320:
-            check("320px: slider ha almeno 100px", pg.evaluate("document.getElementById('hours').getBoundingClientRect().width") >= 100)
+        dock_box = pg.evaluate("(() => { const r = document.getElementById('dock').getBoundingClientRect(); const s = document.getElementById('open-share').getBoundingClientRect(); return [Math.round(r.bottom), innerHeight, s.top >= r.top, s.bottom <= r.bottom, s.width > 0] })()")
+        check("%dpx: barra fissa in basso con Condividi sempre visibile" % w, dock_box[0] == dock_box[1] and dock_box[2] and dock_box[3] and dock_box[4], dock_box)
+        check("%dpx: la barra dice a parole quanto manca" % w, dock(pg).lower().startswith("ti mancano") and "ore" in dock(pg), dock(pg))
+        pg.context.close()
 
-    # ---------- pagina italiana, interazioni ----------
+    # ---------- lista ----------
     pg = new_page(b)
     check("lingua italiana da it-IT", pg.evaluate("document.documentElement.lang") == "it" and "doomsday" in pg.inner_text("h1").lower())
-    check("18 locandine (16 essenziali + 2 utili)", pg.locator("#grid .poster").count() == 18 and pg.locator(".pbadge--must:not(.is-useful)").count() == 16)
-    pg.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-    pg.wait_for_timeout(500)
-    pg.evaluate("window.scrollTo(0, 0)")
-    pg.wait_for_timeout(300)
-    loaded = pg.evaluate("[...document.querySelectorAll('.poster__img')].every(i => i.complete && i.naturalWidth > 0)")
-    check("tutte le locandine caricate (nessun file mancante)", loaded)
-    check("solo le prime 6 locandine sono eager, le altre lazy", pg.evaluate("[...document.querySelectorAll('.poster__img')].map(i => i.getAttribute('loading')).join()") == "eager,eager,eager,eager,eager,eager" + ",lazy" * 12)
-    check("locandine con width/height", pg.evaluate("[...document.querySelectorAll('.poster__img')].every(i => i.width > 0 && i.getAttribute('height'))"))
-    check("nessun host esterno (CSP self, niente hotlink)", pg.hosts == {URL.split('/')[2]}, pg.hosts)
+    check("lista di tutti i 18 titoli, in ordine di visione", pg.evaluate("[...document.querySelectorAll('#list .row')].map(e=>e.dataset.id)") == IDS)
+    check("ogni riga ha locandina, titolo, anno e durata", pg.evaluate("""[...document.querySelectorAll('#list .row')].every(r => r.querySelector('.row__img') && r.querySelector('.row__title').textContent.trim() && /\\d{4}/.test(r.querySelector('.row__meta').textContent) && /(h|min)/.test(r.querySelector('.row__meta').textContent))"""))
+    check("durata delle serie indicata come totale della stagione", "Serie" in pg.inner_text("#list .row[data-id=loki1] .row__meta") and "4 h 51" in pg.inner_text("#list .row[data-id=loki1] .row__meta"), pg.inner_text("#list .row[data-id=loki1] .row__meta"))
+    check("nessuno slider, nessun piano, nessuna numerazione di piano, nessun pulsante i", pg.evaluate("!document.querySelector('input[type=range]') && !document.querySelector('.poster__info, #recap, .finale') && !document.querySelector('[data-plan]')"))
+    check("nessuna distinzione essenziale/utile nella pagina", "ssenzial" not in pg.inner_text("body") and "tile" not in pg.inner_text("#list"))
+    for y in range(0, 9000, 600):
+        pg.evaluate("(y) => window.scrollTo(0, y)", y); pg.wait_for_timeout(120)
+    pg.wait_for_timeout(600)
+    pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(300)
+    check("tutte le locandine caricate", pg.evaluate("[...document.querySelectorAll('.row__img')].every(i => i.complete && i.naturalWidth > 0)"))
+    check("nessun host esterno", pg.hosts == {URL.split('/')[2]}, pg.hosts)
     check("nessun errore/avviso in console (CSP inclusa)", not pg.problems, pg.problems)
-    names = pg.evaluate("[...document.querySelectorAll('button')].filter(b => !(b.getAttribute('aria-label') || b.textContent.trim())).length")
-    check("tutti i pulsanti hanno un nome accessibile", names == 0, names)
-    check("locandine Loki S1 e S2 distinte", pg.evaluate("(() => { const a = document.querySelector('[data-id=loki1] img').src, b = document.querySelector('[data-id=loki2] img').src; return a !== b && a.includes('loki1') && b.includes('loki2') })()"))
+    check("tutti i pulsanti hanno un nome accessibile", pg.evaluate("[...document.querySelectorAll('button')].filter(b => !(b.getAttribute('aria-label') || b.textContent.trim())).length") == 0)
 
-    check("all'inizio 0%", pct(pg) == 0)
-    pg.evaluate("window.scrollTo(0, 400)")
+    # ---------- segnare visto ----------
+    h, m = hm(TOTAL)
+    check("all'inizio 0%%, barra con il totale (%d h %d min)" % (h, m), pct(pg) == 0 and dock(pg).lower() == "ti mancano %d ore e %d min" % (h, m), (pct(pg), dock(pg)))
     tap(pg, 0)
-    xm = pg.locator("#grid .poster").first
-    check("tocco = visto (aria-pressed, timbro, stato)", pg.locator("#grid .poster__hit").first.get_attribute("aria-pressed") == "true" and xm.get_attribute("data-state") == "seen")
-    p1 = pct(pg)
-    check("la percentuale sale subito", p1 > 0, p1)
-    check("segmenti dell'arco aggiornati", pg.evaluate("document.querySelectorAll('#hero-mini i.on').length") == round(p1 / 100 * 20))
+    row = pg.locator("#list .row").first
+    check("tocco = visto (aria-pressed, stato, etichetta Visto)", pg.locator("#list .row__btn").first.get_attribute("aria-pressed") == "true" and row.get_attribute("data-state") == "seen" and "visto" in row.inner_text().lower())
+    check("progresso semplice: 1/18 = 5%", pct(pg) == 5, pct(pg))
+    h, m = hm(TOTAL - RT["xmen"])
+    check("la barra scala la durata del titolo visto", dock(pg).lower() == "ti mancano %d ore e %d min" % (h, m), dock(pg))
     check("stato salvato in localStorage", "xmen" in pg.evaluate("JSON.parse(localStorage.getItem('adventures:v1')).seen"))
-    pg.reload(); pg.wait_for_selector("#grid .poster"); pg.wait_for_timeout(200)
-    check("dopo il ricaricamento il visto resta", seen_ids(pg) == ["xmen"] and pct(pg) == p1)
+    pg.reload(); pg.wait_for_selector("#list .row"); pg.wait_for_timeout(200)
+    check("dopo il ricaricamento il visto resta", seen_ids(pg) == ["xmen"])
     tap(pg, 0)
     check("secondo tocco = non visto", pct(pg) == 0 and not seen_ids(pg))
+    pg.locator("#list .row__btn").nth(1).focus()
+    pg.keyboard.press("Enter")
+    check("tastiera: Invio segna visto", seen_ids(pg) == ["x2"])
+    pg.keyboard.press("Space")
+    check("tastiera: Spazio toglie il visto", seen_ids(pg) == [])
 
-    # slider ore: locandine accese e numerate in ordine, le altre spente
-    pg.evaluate("window.scrollTo(0, 0)")
-    pg.locator("#hours").fill("0")
-    pg.wait_for_timeout(150)
-    check("0 ore: nessuna locandina nel piano, tutte spente", pg.locator(".poster[data-plan=watch]").count() == 0 and pg.locator(".poster[data-plan=out]").count() == 18)
-    pg.locator("#hours").fill("10")
-    pg.wait_for_timeout(150)
-    nums = pg.evaluate("[...document.querySelectorAll('.poster[data-plan=watch]')].map(e => [Number(e.querySelector('.pbadge--n').textContent), Number(e.dataset.id.length)])")
-    seq = [n[0] for n in nums]
-    check("10 ore: locandine in piano numerate 1,2,3...", seq == list(range(1, len(seq) + 1)) and 2 <= len(seq) <= 9, seq)
-    check("le altre sono spente (data-plan=out)", pg.locator(".poster[data-plan=out]").count() == 18 - len(seq) - pg.locator(".poster[data-plan=extra]").count())
-    pg.locator("#hours").fill("48")
-    pg.wait_for_timeout(150)
-    check("48 ore: tutti i 18 titoli nel piano (16 + 2 extra)", pg.locator(".poster[data-plan=watch]").count() == 16 and pg.locator(".poster[data-plan=extra]").count() == 2)
-    check("riepilogo dock aggiornato", "18" in pg.inner_text("#plan-info"), pg.inner_text("#plan-info"))
-    pg.locator("#hours").press("ArrowLeft")
-    check("slider da tastiera (frecce)", float(pg.eval_on_selector("#hours", "e => e.value")) == 47.5)
-    pg.locator("#hours").fill("10")
-
-    # riassunto: pulsante i, pressione lunga, tastiera
-    pg.locator("#grid .poster__info").nth(5).click()
+    # ---------- cosa ti sei perso ----------
+    check("all'inizio 'Cosa ti sei perso' elenca tutti i 18 titoli in ordine", missed_ids(pg) == IDS and pg.inner_text("#missed-h").lower() == "cosa ti sei perso")
+    tap(pg, 0); tap(pg, 3)
+    check("si aggiorna subito: spariscono i titoli visti", missed_ids(pg) == [i for i in IDS if i not in ("xmen", "avengers")], missed_ids(pg))
+    check("ogni voce ha un riassunto di 2-3 frasi", pg.evaluate("""[...document.querySelectorAll('#missed-list .miss__text')].every(e => { const n = e.textContent.trim().split(/(?<=[.!?])\\s+/).length; return n >= 2 && n <= 3 && e.textContent.length <= 240 })"""))
+    tap(pg, 0); tap(pg, 3)
+    for i in range(18): tap(pg, i)
     pg.wait_for_timeout(200)
-    check("pulsante i apre il riassunto come dialogo", pg.locator("#rcard").is_visible() and pg.get_attribute("#rcard", "role") == "dialog")
-    txt = pg.inner_text("#rcard-text")
-    check("riassunto breve (<= 240 caratteri) in italiano", 40 < len(txt) <= 240, len(txt))
-    check("sfondo inerte mentre il dialogo e aperto", pg.evaluate("document.getElementById('main').inert"))
-    before = pct(pg)
-    pg.click("#rcard-read")
-    check("'Letto' vale la meta e aggiorna la percentuale", pct(pg) > before and pg.get_attribute("#rcard-read", "aria-pressed") == "true", (before, pct(pg)))
-    check("badge ½ sulla locandina letta", pg.locator(".pbadge--half:not([hidden])").count() == 1)
-    pg.keyboard.press("Escape")
-    pg.wait_for_timeout(100)
-    check("Esc chiude e il fuoco torna sul pulsante i", not pg.locator("#rcard").is_visible() and pg.evaluate("document.activeElement.classList.contains('poster__info')"))
-    box = pg.locator("#grid .poster__hit").nth(2).bounding_box()
-    pg.mouse.move(box["x"] + 20, box["y"] + 20); pg.mouse.down(); pg.wait_for_timeout(750); pg.mouse.up()
-    pg.wait_for_timeout(150)
-    check("pressione lunga apre il riassunto senza segnare visto", pg.locator("#rcard").is_visible() and not seen_ids(pg))
-    pg.keyboard.press("Escape")
-    pg.evaluate("window.scrollTo(0, 500)")
-    pg.locator("#grid .poster__hit").nth(1).focus()
-    pg.keyboard.press("Space")
-    check("tastiera: Spazio segna visto", seen_ids(pg) == ["x2"])
-    pg.keyboard.press("Space")
-    pg.keyboard.press("Tab"); pg.keyboard.press("Enter")
-    pg.wait_for_timeout(150)
-    check("tastiera: Tab+Invio sul pulsante i apre il riassunto", pg.locator("#rcard").is_visible())
-    pg.keyboard.press("Escape")
+    check("tutto visto: 100%", pct(pg) == 100, pct(pg))
+    check("tutto visto: la barra dice che hai visto tutto", "hai visto tutto" in dock(pg).lower(), dock(pg))
+    check("tutto visto: messaggio 'Sei pronto per Doomsday!' al posto dei riassunti", pg.locator("#missed-ready").is_visible() and not missed_ids(pg) and "pronto" in pg.inner_text("#missed-ready").lower())
+    pg.on("dialog", lambda d: d.accept())
+    pg.click("#reset"); pg.wait_for_timeout(200)
+    check("Azzera riporta tutto a non visto", pct(pg) == 0 and not seen_ids(pg) and len(missed_ids(pg)) == 18)
 
-    # ---------- condivisione: sheet, 3 formati, PNG ----------
-    check("Condividi visibile nel dock anche a 0%", pg.locator("#open-share").is_visible())
+    # ---------- condivisione ----------
+    check("Condividi visibile nella barra anche a 0%", pg.locator("#open-share").is_visible())
     pg.click("#open-share")
     pg.wait_for_selector("#sheet.is-open")
     pg.wait_for_function("() => document.getElementById('card').dataset.percent !== undefined", timeout=15000)
     check("sheet aperto come dialogo, sfondo inerte", pg.get_attribute("#sheet .sheet__panel", "role") == "dialog" and pg.evaluate("document.querySelector('.dock').inert"))
-    check("anteprima post 1080x1350", pg.evaluate("[document.getElementById('card').width, document.getElementById('card').height]") == [1080, 1350])
     dl = tempfile.mkdtemp()
-    sizes = {"post": (1080, 1350), "story": (1080, 1920), "badge": (1080, 1080)}
-    for fmt, (w, h) in sizes.items():
+    for fmt, (w, h) in {"post": (1080, 1350), "story": (1080, 1920), "badge": (1080, 1080)}.items():
         pg.locator("input[value=%s]" % fmt).check()
         pg.wait_for_function("(f) => document.getElementById('card').dataset.format === f", arg=fmt, timeout=15000)
         pg.wait_for_timeout(150)
-        check("%s: canvas %dx%d" % (fmt, w, h), pg.evaluate("[document.getElementById('card').width, document.getElementById('card').height]") == [w, h])
-        check("%s: etichetta del download con le dimensioni" % fmt, ("%d×%d" % (w, h)) in pg.inner_text("#download"))
         with pg.expect_download() as d:
             pg.click("#download")
         path = os.path.join(dl, fmt + ".png")
         d.value.save_as(path)
         im = Image.open(path)
-        check("%s: PNG scaricato %dx%d" % (fmt, w, h), im.format == "PNG" and im.size == (w, h) and ("%dx%d" % (w, h)) in d.value.suggested_filename, (im.size, d.value.suggested_filename))
+        check("%s: PNG scaricato %dx%d" % (fmt, w, h), im.format == "PNG" and im.size == (w, h), im.size)
         a = im.convert("RGBA")
         if fmt == "badge":
             corners = [a.getpixel(xy)[3] for xy in ((0, 0), (1079, 0), (0, 1079), (1079, 1079), (20, 540), (1060, 540))]
-            check("badge: PNG con canale alpha e angoli trasparenti", im.mode == "RGBA" and all(c == 0 for c in corners), (im.mode, corners))
-            check("badge: centro opaco", a.getpixel((540, 450))[3] == 255)
-        else:
-            check("%s: PNG opaco" % fmt, a.getpixel((5, 5))[3] == 255)
-    pg.locator("input[value=post]").check()
-    pg.keyboard.press("Escape")
-    pg.wait_for_timeout(100)
+            check("badge: PNG trasparente agli angoli e opaco al centro", im.mode == "RGBA" and all(c == 0 for c in corners) and a.getpixel((540, 450))[3] == 255, corners)
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
     check("Esc chiude il sheet, il fuoco torna su Condividi", pg.evaluate("document.activeElement.id") == "open-share" and not pg.locator("#sheet").is_visible())
-    check("senza Web Share il pulsante Condividi del sheet e nascosto (resta Scarica)", pg.evaluate("document.getElementById('share').hidden"))
+    check("senza Web Share resta solo Scarica", pg.evaluate("document.getElementById('share').hidden"))
+    pg.context.close()
 
-    # ---------- Web Share con file ----------
     init = """
       window.__shared = null;
       navigator.canShare = (d) => !!(d && d.files && d.files.length);
-      navigator.share = async (d) => { window.__shared = { files: (d.files || []).map(f => [f.name, f.type, f.size]), text: d.text, title: d.title }; };
+      navigator.share = async (d) => { window.__shared = { files: (d.files || []).map(f => [f.name, f.type, f.size]), text: d.text }; };
     """
     ps = new_page(b, init=init)
     ps.click("#open-share"); ps.wait_for_selector("#sheet.is-open")
-    check("con Web Share il pulsante Condividi del sheet e visibile", ps.locator("#share").is_visible())
     ps.wait_for_function("() => document.getElementById('card').dataset.percent !== undefined", timeout=15000)
     for fmt in ("post", "story", "badge"):
         ps.locator("input[value=%s]" % fmt).check()
@@ -193,97 +160,57 @@ with sync_playwright() as p:
         ps.click("#share")
         ps.wait_for_function("() => window.__shared !== null", timeout=15000)
         sh = ps.evaluate("window.__shared")
-        check("share %s: file PNG condiviso con testo" % fmt, len(sh["files"]) == 1 and sh["files"][0][1] == "image/png" and sh["files"][0][2] > 2000 and sh["files"][0][0].endswith(".png") and "Doomsday" in sh["text"], sh)
+        check("share %s: file PNG condiviso" % fmt, len(sh["files"]) == 1 and sh["files"][0][1] == "image/png" and sh["files"][0][2] > 2000, sh)
     ps.context.close()
 
-    # ---------- completamento: festa e Condividi ----------
+    # ---------- completamento con coriandoli ----------
     pf = new_page(b, reduced=False)
-    order = pf.evaluate("[...document.querySelectorAll('#grid .poster')].map(e => !e.querySelector('.pbadge--must').classList.contains('is-useful'))")
     for i in range(18):
-        pf.locator("#grid .poster__hit").nth(i).scroll_into_view_if_needed()
-        tap(pf, i)
-        pf.wait_for_timeout(40)
-        if i == 17 or all((not m) or (j <= i) for j, m in enumerate(order)):
-            if not pf.locator("#finale").is_visible():
-                pf.wait_for_timeout(400)
-            check("tutti gli essenziali visti: compare il banner finale con Condividi", pf.locator("#finale").is_visible(), i)
-            check("coriandoli animati alla prima volta", pf.locator("#confetti i").count() > 10)
-            break
-    for j in range(18):
-        if pf.locator("#grid .poster").nth(j).get_attribute("data-state") != "seen": tap(pf, j)
-    pf.wait_for_timeout(1500)
-    check("100% con tutti i 18 titoli visti", pct(pf) == 100, pct(pf))
-    check("arco in stato completo", pf.evaluate("document.getElementById('hero-visual').classList.contains('is-complete')"))
-    pf.click("#finale-cta")
-    pf.wait_for_selector("#sheet.is-open")
-    pf.wait_for_function("() => document.getElementById('card').dataset.percent === '100'", timeout=15000)
-    pf.locator("input[value=badge]").check()
-    pf.wait_for_function("() => document.getElementById('card').dataset.format === 'badge'", timeout=15000)
-    check("badge al 100%: livello Avenger", pf.evaluate("document.getElementById('card').getAttribute('aria-label')").find("100") > 0)
+        tap(pf, i); pf.wait_for_timeout(30)
+    pf.wait_for_timeout(300)
+    check("tutti visti: coriandoli", pf.locator("#confetti i").count() > 10)
     pf.context.close()
 
     # ---------- lingue ----------
-    for locale, langs, code, word in (("de-DE", "['de-DE','en']", "de", "Bist du bereit"), ("en-GB", "['en-GB']", "en", "Are you ready"), ("es-ES", "['es-ES']", "es", "listo"), ("fr-FR", "['fr-FR']", "fr", "prêt"), ("pt-BR", "['pt-BR']", "pt-BR", "pronto"), ("ja-JP", "['ja-JP']", "en", "Are you ready")):
+    for locale, langs, code in (("de-DE", "['de-DE','en']", "de"), ("en-GB", "['en-GB']", "en"), ("es-ES", "['es-ES']", "es"), ("fr-FR", "['fr-FR']", "fr"), ("pt-BR", "['pt-BR']", "pt-BR"), ("ja-JP", "['ja-JP']", "en")):
         pl = new_page(b, locale=locale, langs=langs)
-        got = pl.evaluate("document.documentElement.lang")
-        check("auto-rilevamento %s -> html lang=%s" % (locale, code), got == code and word.lower() in pl.inner_text("h1").lower(), (got, pl.inner_text("h1")))
-        check("%s: lang-pending rimosso, testi tradotti" % locale, pl.evaluate("!document.documentElement.classList.contains('lang-pending')"))
+        check("auto-rilevamento %s -> html lang=%s" % (locale, code), pl.evaluate("document.documentElement.lang") == code)
         pl.context.close()
-    pl = new_page(b, locale="it-IT", langs="['it-IT','en']")
-    check("italiano se e la prima lingua supportata", pl.evaluate("document.documentElement.lang") == "it")
-    loki_it = pl.inner_text("[data-id=loki1] .poster__cap")
-    share_it = pl.inner_text("#open-share")
-    for code, tag in (("en", "en"), ("es", "es"), ("fr", "fr"), ("de", "de"), ("pt", "pt-BR")):
-        pl.click(".langbar__btn[data-lang=%s]" % code)
-        pl.wait_for_timeout(120)
-        check("selettore %s: <html lang>=%s, pulsante premuto" % (code, tag), pl.evaluate("document.documentElement.lang") == tag and pl.get_attribute(".langbar__btn[data-lang=%s]" % code, "aria-pressed") == "true")
-        check("%s: Condividi tradotto e titolo Loki localizzato" % code, pl.inner_text("#open-share") != share_it and pl.inner_text("[data-id=loki1] .poster__cap") != loki_it or code == "en", (pl.inner_text("#open-share"), pl.inner_text("[data-id=loki1] .poster__cap")))
-    check("la scelta e salvata (adventures:lang)", pl.evaluate("localStorage.getItem('adventures:lang')") == "pt")
-    pl.reload(); pl.wait_for_selector("#grid .poster")
-    check("dopo il ricaricamento resta pt-BR anche con browser in italiano", pl.evaluate("document.documentElement.lang") == "pt-BR")
-    check("titolo ufficiale brasiliano", pl.inner_text("[data-id=endgame] .poster__cap").startswith("Vingadores"))
-    pl.click(".langbar__btn[data-lang=it]")
-    pl.wait_for_timeout(100)
-    check("si torna all'italiano", pl.evaluate("document.documentElement.lang") == "it" and pl.inner_text("[data-id=loki1] .poster__cap") == loki_it)
-    pl.context.close()
-
-    # ---------- card in tutte le lingue: nessun testo fuori dai margini ----------
-    pc = new_page(b, locale="it-IT")
-    for i in (0, 1, 3, 4, 5, 6, 7, 8): tap(pc, i)
+    seen7 = ["xmen", "x2", "avengers", "endgame", "loki1", "nwh", "dw"]
+    expect = {"it": ("Cosa ti sei perso", "Ti mancano", "ore"), "en": ("What you missed", "You still need", "hours"), "es": ("Lo que te has perdido", "Te faltan", "horas"),
+              "fr": ("Ce que tu as manqué", "Il te reste", "heures"), "de": ("Was du verpasst hast", "Dir fehlen noch", "Stunden"), "pt": ("O que você perdeu", "Faltam", "horas")}
+    left = TOTAL - sum(RT[i] for i in seen7)
+    hh, mm = hm(left)
+    pl = new_page(b, seen=seen7)
     for code in ("it", "en", "es", "fr", "de", "pt"):
-        pc.click(".langbar__btn[data-lang=%s]" % code) if pc.locator("#sheet.is-open").count() == 0 else None
-        pc.click("#open-share"); pc.wait_for_selector("#sheet.is-open")
+        if code != "it":
+            pl.click(".langbar__btn[data-lang=%s]" % code); pl.wait_for_timeout(150)
+        title, lead, hours = expect[code]
+        check("%s: sezione '%s' tradotta" % (code, title), pl.inner_text("#missed-h").lower() == title.lower(), pl.inner_text("#missed-h"))
+        d = dock(pl)
+        check("%s: barra '%s %d ... %d'" % (code, lead, hh, mm), d.lower().startswith(lead.lower()) and str(hh) in d and str(mm) in d and hours in d, d)
+        check("%s: riassunti nella lingua (%d voci)" % (code, 11), len(missed_ids(pl)) == 11)
+        pl.click("#open-share"); pl.wait_for_selector("#sheet.is-open")
         for fmt in ("post", "story", "badge"):
-            pc.locator("input[value=%s]" % fmt).check()
-            pc.wait_for_function("(f) => document.getElementById('card').dataset.format === f", arg=fmt, timeout=15000)
-            pc.wait_for_timeout(120)
-            im = card_img(pc)
+            pl.locator("input[value=%s]" % fmt).check()
+            pl.wait_for_function("(f) => document.getElementById('card').dataset.format === f", arg=fmt, timeout=15000)
+            pl.wait_for_timeout(150)
+            data = pl.evaluate("document.getElementById('card').toDataURL('image/png').split(',')[1]")
+            im = Image.open(io.BytesIO(base64.b64decode(data))).convert("RGBA")
             w, h = im.size
             if fmt == "badge":
                 alpha = im.getchannel("A")
-                strips = [alpha.crop((0, 0, 40, h)).getextrema()[1], alpha.crop((w - 40, 0, w, h)).getextrema()[1], alpha.crop((0, 0, w, 20)).getextrema()[1]]
-                check("%s/badge: contenuto dentro i margini, bordi trasparenti" % code, max(strips) == 0, strips)
+                strips = [alpha.crop((0, 0, 40, h)).getextrema()[1], alpha.crop((w - 40, 0, w, h)).getextrema()[1]]
+                check("%s/badge: bordi trasparenti" % code, max(strips) == 0, strips)
             else:
                 lum = im.convert("L")
-                m = max(lum.crop((0, 60, 50, h - 60)).getextrema()[1], lum.crop((w - 50, 60, w, h - 60)).getextrema()[1])
-                check("%s/%s: nessun testo oltre i margini laterali (50px)" % (code, fmt), m < 80, m)
-            if code in ("en", "de") and fmt in ("post", "badge"):
-                im.save("/tmp/card-%s-%s.png" % (code, fmt))
-        label = pc.evaluate("document.getElementById('card').getAttribute('aria-label')")
-        check("%s: anteprima con testo alternativo localizzato" % code, "%" in label)
-        pc.keyboard.press("Escape"); pc.wait_for_timeout(100)
-        pc.click(".langbar__btn[data-lang=%s]" % {"it": "en", "en": "es", "es": "fr", "fr": "de", "de": "pt", "pt": "it"}[code])
-    pc.context.close()
-    # card di EN e DE diverse tra loro
-    a = Image.open("/tmp/card-en-post.png").tobytes(); d2 = Image.open("/tmp/card-de-post.png").tobytes()
-    check("card EN e DE diverse (testo tradotto davvero)", a != d2)
-
-    # ---------- movimento ridotto ----------
-    pr = new_page(b, reduced=True)
-    pr.locator("#grid .poster__info").first.click()
-    pr.wait_for_timeout(60)
-    check("movimento ridotto: retro del riassunto subito visibile, nessuna rotazione", pr.evaluate("getComputedStyle(document.querySelector('.rcard__flip')).transform") in ("none", "matrix(1, 0, 0, 1, 0, 0)") and pr.locator("#rcard-text").is_visible())
-    pr.context.close()
+                mx = max(lum.crop((0, 60, 50, h - 60)).getextrema()[1], lum.crop((w - 50, 60, w, h - 60)).getextrema()[1])
+                check("%s/%s: nessun testo oltre i margini laterali (50px)" % (code, fmt), mx < 80, mx)
+            if code in ("en", "de") and fmt == "story":
+                im.save("/tmp/r4-card-%s-%s.png" % (code, fmt))
+        pl.keyboard.press("Escape"); pl.wait_for_timeout(100)
+    check("card EN e DE diverse (testo tradotto)", Image.open("/tmp/r4-card-en-story.png").tobytes() != Image.open("/tmp/r4-card-de-story.png").tobytes())
+    pl.context.close()
     b.close()
 
 bad = [n for ok, n in results if not ok]

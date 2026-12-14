@@ -6,6 +6,6 @@
   "description": "Sito fan statico: pronto per Avengers: Doomsday? (nessuna dipendenza, nessuna build)",
   "scripts": {
     "start": "python3 -m http.server 8000",
-    "test": "node --test tests/plan.test.mjs"
+    "test": "node --test tests/*.test.mjs"
   }
 }

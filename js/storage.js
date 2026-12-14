@@ -29,3 +29,9 @@ export function save(state) {
 export function clear() {
   try { window.localStorage.removeItem(KEY); } catch (e) { /* niente da fare */ }
 }
+
+const LANG_KEY = "adventures:lang";
+/** Salva la lingua scelta dall'utente (letta da js/boot.js al caricamento successivo). */
+export function saveLang(code) {
+  try { window.localStorage.setItem(LANG_KEY, code); } catch (e) { /* modalita privata */ }
+}

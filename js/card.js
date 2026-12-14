@@ -10,7 +10,13 @@ export const SITE_DOMAIN = "";
 export const FORMATS = {
   post: { w: 1080, h: 1350, arch: { top: 166, bot: 904 } },
   story: { w: 1080, h: 1920, arch: { top: 110, bot: 1196 } },
+  badge: { w: 1080, h: 1080, transparent: true },
 };
+
+/** Livello in base alla prontezza: 0 Recluta, 1 Agente, 2 Veterano, 3 Avenger (nomi in i18n: card.tier0..3). */
+export function tierIndex(percent) {
+  return percent >= 100 ? 3 : percent >= 70 ? 2 : percent >= 30 ? 1 : 0;
+}
 
 // Arco gotico a sesto acuto (design-direction.md §5.5)
 function archPath(x0, x1, yTop, yBot, d = 0) {
@@ -175,12 +181,23 @@ function giantNumber(ctx, percent, cx, boxTop, boxH, size, th) {
   ctx.textAlign = "center";
 }
 
-function centered(ctx, text, cx, top, font, color, spacing) {
+// maxW: se il testo e piu largo (lingue con parole lunghe) il carattere si riduce, altrimenti resta come da design.
+function centered(ctx, text, cx, top, font, color, spacing, maxW) {
+  let sp = spacing || 0;
+  ctx.font = font;
+  setSpacing(ctx, 0);
+  const w = ctx.measureText(text).width + sp * text.length;
+  const limit = maxW || 940;
+  if (w > limit) {
+    const k = limit / w;
+    font = font.replace(/(\d+(?:\.\d+)?)px/, (m, n) => Math.floor(n * k * 10) / 10 + "px");
+    sp *= k;
+  }
   ctx.font = font;
   ctx.fillStyle = color;
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
-  setSpacing(ctx, spacing || 0);
+  setSpacing(ctx, sp);
   ctx.fillText(text, cx, top);
   setSpacing(ctx, 0);
   ctx.textBaseline = "alphabetic";
@@ -212,8 +229,10 @@ function fmt(min) {
 }
 
 /** Testo con parti in evidenza: [{text, bold}] centrato. */
-function richCenter(ctx, parts, cx, top, size, th, color) {
+function richCenter(ctx, parts, cx, top, size, th, color, maxW) {
   ctx.textBaseline = "top";
+  const total0 = parts.reduce((a, p) => { ctx.font = (p.bold ? "800 " : "700 ") + size + "px " + th.body; return a + ctx.measureText(p.text).width; }, 0);
+  if (maxW && total0 > maxW) size = Math.floor((size * maxW) / total0);
   ctx.font = "700 " + size + "px " + th.body;
   const widths = parts.map((p) => { ctx.font = (p.bold ? "800 " : "700 ") + size + "px " + th.body; return ctx.measureText(p.text).width; });
   let x = cx - widths.reduce((a, b) => a + b, 0) / 2;
@@ -237,13 +256,19 @@ function mainStatParts(d) {
   return parts;
 }
 
+const KICKER_MAX = { post: 640, story: 700 };
+
 function drawPost(ctx, d, th) {
   const cx = 540;
   // barra alta
   sigil(ctx, 72 + 28, 96, 56, th);
   ctx.textAlign = "left"; ctx.textBaseline = "middle";
   ctx.font = "700 28px " + th.display; ctx.fillStyle = th.brassLight;
-  setSpacing(ctx, 28 * 0.2);
+  setSpacing(ctx, 0);
+  const brandW = ctx.measureText(t("card.brand")).width + 28 * 0.2 * t("card.brand").length;
+  const bk = Math.min(1, 560 / brandW);
+  ctx.font = "700 " + Math.floor(28 * bk * 10) / 10 + "px " + th.display;
+  setSpacing(ctx, 28 * 0.2 * bk);
   ctx.fillText(t("card.brand"), 72 + 56 + 20, 97);
   ctx.textAlign = "right";
   setSpacing(ctx, 28 * 0.14);
@@ -252,7 +277,7 @@ function drawPost(ctx, d, th) {
 
   drawArch(ctx, "post", th);
 
-  centered(ctx, t("card.kicker"), cx, 330, "800 48px " + th.display, th.onAccent, 48 * 0.14);
+  centered(ctx, t("card.kicker"), cx, 330, "800 48px " + th.display, th.onAccent, 48 * 0.14, KICKER_MAX.post);
   giantNumber(ctx, d.percent, cx, 430, 340, 440, th);
   segments(ctx, 160, 824, 760, 48, d.percent, th);
 
@@ -262,7 +287,7 @@ function drawPost(ctx, d, th) {
   centered(ctx, t("card.doom"), cx, 998, "900 118px " + th.display, th.accent, 118 * 0.02);
   ctx.restore();
 
-  richCenter(ctx, mainStatParts(d), cx, 1132, 46, th, th.text);
+  richCenter(ctx, mainStatParts(d), cx, 1132, 46, th, th.text, 900);
 
   const rg = ctx.createLinearGradient(240, 0, 840, 0);
   rg.addColorStop(0, rgba(th.brass, 0)); rg.addColorStop(0.5, th.brass); rg.addColorStop(1, rgba(th.brass, 0));
@@ -301,7 +326,7 @@ function drawStory(ctx, d, th) {
   ctx.fillText(t("card.brand"), x0 + 74, 266 + 29);
   setSpacing(ctx, 0);
 
-  centered(ctx, t("card.kicker"), cx, 376, "800 56px " + th.display, th.onAccent, 56 * 0.14);
+  centered(ctx, t("card.kicker"), cx, 376, "800 56px " + th.display, th.onAccent, 56 * 0.14, KICKER_MAX.story);
   giantNumber(ctx, d.percent, cx, 500, 440, 600, th);
   segments(ctx, 150, 990, 780, 56, d.percent, th);
 
@@ -363,6 +388,52 @@ function drawStory(ctx, d, th) {
   centered(ctx, t("card.legal"), cx, 1634, "400 28px " + th.body, th.muted);
 }
 
+/** Badge 1080x1080 su fondo trasparente: medaglia ad arco gotico con la prontezza e il livello. */
+function drawBadge(ctx, d, th) {
+  const cx = 540, x0 = 120, x1 = 960, top = 40, bot = 1040;
+  const ring = new Path2D(archPath(x0, x1, top, bot, 0));
+  const win = new Path2D(archPath(x0, x1, top, bot, 22));
+  const inner = new Path2D(archPath(x0, x1, top, bot, 32));
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 28; ctx.shadowOffsetY = 12;
+  const rg = ctx.createLinearGradient(0, top, 0, bot);
+  rg.addColorStop(0, "#34433d"); rg.addColorStop(0.5, "#1c2622"); rg.addColorStop(1, "#101714");
+  ctx.fillStyle = rg; ctx.fill(ring);
+  ctx.restore();
+  ctx.strokeStyle = th.brass; ctx.lineWidth = 4; ctx.stroke(ring);
+  const wg = ctx.createLinearGradient(0, top, 0, bot);
+  wg.addColorStop(0, th.accent); wg.addColorStop(1, th.accentMid);
+  ctx.fillStyle = wg; ctx.fill(win);
+  ctx.strokeStyle = th.brassDark; ctx.lineWidth = 3; ctx.stroke(win);
+  ctx.strokeStyle = rgba(th.onAccent, 0.35); ctx.lineWidth = 2; ctx.stroke(inner);
+
+  // rivetti sull'anello: lungo i due archi e sui fianchi
+  const span = x1 - x0, r = span * 0.62, dx = span / 2 - r, ys = top + Math.sqrt(r * r - dx * dx);
+  const rm = r - 11, a1 = Math.atan2(-Math.sqrt(rm * rm - dx * dx), dx);
+  for (const t0 of [0.3, 0.62, 0.9]) {
+    const ang = -Math.PI + t0 * (a1 + Math.PI);
+    rivet(ctx, x0 + r + rm * Math.cos(ang), ys + rm * Math.sin(ang), 8, th);
+    rivet(ctx, x1 - r - rm * Math.cos(ang), ys + rm * Math.sin(ang), 8, th);
+  }
+  for (const y of [ys + 70, ys + 200, ys + 330, ys + 460, ys + 580]) { rivet(ctx, x0 + 11, y, 8, th); rivet(ctx, x1 - 11, y, 8, th); }
+
+  centered(ctx, t("card.kicker"), cx, 212, "800 44px " + th.display, th.onAccent, 44 * 0.14, 430);
+  giantNumber(ctx, d.percent, cx, 312, 340, 410, th);
+  segments(ctx, 270, 690, 540, 36, d.percent, th);
+
+  // targhetta del livello
+  const pw = 500, ph = 96, px = cx - pw / 2, py = 770, c = 18;
+  ctx.beginPath();
+  ctx.moveTo(px + c, py); ctx.lineTo(px + pw - c, py); ctx.lineTo(px + pw, py + c); ctx.lineTo(px + pw, py + ph - c);
+  ctx.lineTo(px + pw - c, py + ph); ctx.lineTo(px + c, py + ph); ctx.lineTo(px, py + ph - c); ctx.lineTo(px, py + c); ctx.closePath();
+  ctx.fillStyle = th.bg; ctx.fill();
+  ctx.strokeStyle = th.brass; ctx.lineWidth = 5; ctx.stroke();
+  centered(ctx, t("card.tier" + tierIndex(d.percent)).toUpperCase(), cx, py + 22, "900 52px " + th.display, th.brassLight, 52 * 0.1, pw - 70);
+
+  centered(ctx, t("card.brand"), cx, 900, "800 34px " + th.display, th.onAccent, 34 * 0.16, 640);
+  centered(ctx, t("card.legal"), cx, 958, "600 22px " + th.body, rgba(th.onAccent, 0.8), 0, 620);
+}
+
 /** data: { percent, missing, missingMinutes, next[], ... } */
 export function drawCard(canvas, formatKey, data) {
   const f = FORMATS[formatKey];
@@ -370,6 +441,11 @@ export function drawCard(canvas, formatKey, data) {
   canvas.width = f.w;
   canvas.height = f.h;
   const ctx = canvas.getContext("2d");
+  if (f.transparent) {
+    ctx.clearRect(0, 0, f.w, f.h);
+    drawBadge(ctx, data, th);
+    return;
+  }
   drawBackground(ctx, f.w, f.h, th);
   if (formatKey === "story") drawStory(ctx, data, th); else drawPost(ctx, data, th);
 }

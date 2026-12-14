@@ -100,11 +100,3 @@ export function buildPlan(titles, state, hours) {
 export function splitMinutes(min) {
   return { h: Math.floor(min / 60), m: Math.round(min % 60) };
 }
-
-/** Giorni interi da "now" al giorno di uscita (data locale). */
-export function daysUntil(isoDate, now) {
-  const [y, m, d] = isoDate.split("-").map(Number);
-  const target = new Date(y, m - 1, d);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((target - today) / 86400000);
-}

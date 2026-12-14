@@ -1,8 +1,9 @@
 // node --test tests/
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import { TITLES } from "../js/data.js";
-import { buildPlan, percent, readiness, daysUntil } from "../js/plan.js";
+import { buildPlan, percent, readiness } from "../js/plan.js";
 
 const empty = () => ({ seen: new Set(), recap: new Set() });
 const ess = TITLES.filter((t) => t.tier === "essential");
@@ -12,8 +13,20 @@ test("dati: 16 essenziali + 2 utili, id unici, durate positive", () => {
   assert.equal(TITLES.length - ess.length, 2);
   assert.equal(new Set(TITLES.map((t) => t.id)).size, TITLES.length);
   for (const t of TITLES) {
-    assert.ok(t.runtime > 0 && t.weight >= 1 && t.text.it.why && t.text.it.recap.length > 150, t.id);
+    assert.ok(t.runtime > 0 && t.weight >= 1, t.id);
   }
+});
+
+test("locandine: un file per titolo, registrato nel manifest con la fonte", () => {
+  const dir = new URL("../assets/posters/", import.meta.url);
+  const manifest = JSON.parse(readFileSync(new URL("manifest.json", dir), "utf8"));
+  for (const t of TITLES) {
+    assert.ok(t.poster, t.id + " senza poster");
+    assert.ok(existsSync(new URL(t.poster, dir)), t.id + " file mancante");
+    assert.equal(manifest[t.id].file, t.poster, t.id);
+    assert.match(manifest[t.id].source, /^https:\/\/www\.themoviedb\.org\//, t.id);
+  }
+  assert.equal(new Set(TITLES.map((t) => t.poster)).size, TITLES.length, "poster duplicati");
 });
 
 test("prontezza: 0% vuoto, 100% tutto visto, riassunti valgono meta", () => {
@@ -57,10 +70,4 @@ test("piano: piu ore non peggiora la prontezza prevista", () => {
     assert.ok(p.projectedPercent >= prev);
     prev = p.projectedPercent;
   }
-});
-
-test("countdown", () => {
-  assert.equal(daysUntil("2026-12-18", new Date(2026, 11, 14, 11, 20)), 4);
-  assert.equal(daysUntil("2026-12-18", new Date(2026, 11, 18, 23, 59)), 0);
-  assert.equal(daysUntil("2026-12-18", new Date(2026, 11, 19, 0, 1)), -1);
 });

@@ -1,0 +1,182 @@
+{
+ "xmen": {
+  "title": "X-Men (2000) — The Movie Database (TMDB)",
+  "file": "xmen.webp",
+  "source": "https://www.themoviedb.org/movie/36657",
+  "image": "https://image.tmdb.org/t/p/w500/bRDAc4GogyS9ci3ow7UnInOcriN.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "x2": {
+  "title": "X2 (2003) — The Movie Database (TMDB)",
+  "file": "x2.webp",
+  "source": "https://www.themoviedb.org/movie/36658",
+  "image": "https://image.tmdb.org/t/p/w500/bst4alFUXCxISwdRUKSMhhkrX1M.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "firstavenger": {
+  "title": "Captain America: The First Avenger (2011) — The Movie Database (TMDB)",
+  "file": "firstavenger.webp",
+  "source": "https://www.themoviedb.org/movie/1771",
+  "image": "https://image.tmdb.org/t/p/w500/vSNxAJTlD0r02V9sPYpOjqDZXUK.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "avengers": {
+  "title": "The Avengers (2012) — The Movie Database (TMDB)",
+  "file": "avengers.webp",
+  "source": "https://www.themoviedb.org/movie/24428",
+  "image": "https://image.tmdb.org/t/p/w500/RYMX2wcKCBAr24UyPD7xwmjaTn.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "civilwar": {
+  "title": "Captain America: Civil War (2016) — The Movie Database (TMDB)",
+  "file": "civilwar.webp",
+  "source": "https://www.themoviedb.org/movie/271110",
+  "image": "https://image.tmdb.org/t/p/w500/rAGiXaUfPzY7CDEyNKUofk3Kw2e.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "infinitywar": {
+  "title": "Avengers: Infinity War (2018) — The Movie Database (TMDB)",
+  "file": "infinitywar.webp",
+  "source": "https://www.themoviedb.org/movie/299536",
+  "image": "https://image.tmdb.org/t/p/w500/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "endgame": {
+  "title": "Avengers: Endgame (2019) — The Movie Database (TMDB)",
+  "file": "endgame.webp",
+  "source": "https://www.themoviedb.org/movie/299534",
+  "image": "https://image.tmdb.org/t/p/w500/jtDv3lCnST0fZRvdYFwR5CVwK2x.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "loki1": {
+  "title": "Loki: Season 1 (2021) — The Movie Database (TMDB)",
+  "file": "loki1.webp",
+  "source": "https://www.themoviedb.org/tv/84958/season/1",
+  "image": "https://image.tmdb.org/t/p/w500/8uVqe9ThcuYVNdh4O0kuijIWMLL.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "loki2": {
+  "title": "Loki: Season 2 (2023) — The Movie Database (TMDB)",
+  "file": "loki2.webp",
+  "source": "https://www.themoviedb.org/tv/84958/season/2",
+  "image": "https://image.tmdb.org/t/p/w500/oJdVHUYrjdS2IqiNztVIP4GPB1p.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "shangchi": {
+  "title": "Shang-Chi and the Legend of the Ten Rings (2021) — The Movie Database (TMDB)",
+  "file": "shangchi.webp",
+  "source": "https://www.themoviedb.org/movie/566525",
+  "image": "https://image.tmdb.org/t/p/w500/9f2Q0U3IOsLgrI2HkvldwSABZy5.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "nwh": {
+  "title": "Spider-Man: No Way Home (2021) — The Movie Database (TMDB)",
+  "file": "nwh.webp",
+  "source": "https://www.themoviedb.org/movie/634649",
+  "image": "https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "dsmm": {
+  "title": "Doctor Strange in the Multiverse of Madness (2022) — The Movie Database (TMDB)",
+  "file": "dsmm.webp",
+  "source": "https://www.themoviedb.org/movie/453395",
+  "image": "https://image.tmdb.org/t/p/w500/ddJcSKbcp4rKZTmuyWaMhuwcfMz.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "wakandaforever": {
+  "title": "Black Panther: Wakanda Forever (2022) — The Movie Database (TMDB)",
+  "file": "wakandaforever.webp",
+  "source": "https://www.themoviedb.org/movie/505642",
+  "image": "https://image.tmdb.org/t/p/w500/sv1xJUazXeYqALzczSZ3O6nkH75.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "dw": {
+  "title": "Deadpool & Wolverine (2024) — The Movie Database (TMDB)",
+  "file": "dw.webp",
+  "source": "https://www.themoviedb.org/movie/533535",
+  "image": "https://image.tmdb.org/t/p/w500/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "bnw": {
+  "title": "Captain America: Brave New World (2025) — The Movie Database (TMDB)",
+  "file": "bnw.webp",
+  "source": "https://www.themoviedb.org/movie/822119",
+  "image": "https://image.tmdb.org/t/p/w500/pzIddUEMWhWzfvLI3TwxUG2wGoi.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "thunderbolts": {
+  "title": "Thunderbolts* (2025) — The Movie Database (TMDB)",
+  "file": "thunderbolts.webp",
+  "source": "https://www.themoviedb.org/movie/986056",
+  "image": "https://image.tmdb.org/t/p/w500/hqcexYHbiTBfDIdDWxrxPtVndBX.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "ff": {
+  "title": "The Fantastic 4: First Steps (2025) — The Movie Database (TMDB)",
+  "file": "ff.webp",
+  "source": "https://www.themoviedb.org/movie/617126",
+  "image": "https://image.tmdb.org/t/p/w500/nf5qaSEvyYSNeFH0YhSs5EsBLX9.jpg",
+  "size": [
+   342,
+   513
+  ]
+ },
+ "bnd": {
+  "title": "Spider-Man: Brand New Day (2026) — The Movie Database (TMDB)",
+  "file": "bnd.webp",
+  "source": "https://www.themoviedb.org/movie/969681",
+  "image": "https://image.tmdb.org/t/p/w500/bjiS5ipwxb9JFy3XRRN4OAilSeX.jpg",
+  "size": [
+   342,
+   513
+  ]
+ }
+}

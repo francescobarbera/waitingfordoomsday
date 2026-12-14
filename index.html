@@ -3,13 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0e0f13">
-  <title>Pronto per Avengers: Doomsday? Il tuo piano di recupero</title>
+  <meta name="theme-color" content="#0A0E0C">
+  <title>Pronto per Doomsday? Il tuo piano di recupero per Avengers: Doomsday</title>
   <meta name="description" content="Spunta i titoli Marvel che hai già visto, dì quante ore hai e ottieni il piano più corto per arrivare pronto ad Avengers: Doomsday. Con riassunti senza spoiler su Doomsday e una card da condividere.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e0f13'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f2b441' stroke-width='4'/%3E%3C/svg%3E">
-  <!-- Se il designer sceglie font da Google Fonts: aggiungere qui il <link> e allargare style-src/font-src nella CSP sopra. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230A0E0C'/%3E%3Cpath d='M16 3l13 13-13 13L3 16z' fill='none' stroke='%23F0D27E' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23C9A44C'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/cinzel-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/bigshouldersdisplay-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="modulepreload" href="js/main.js">
@@ -24,64 +26,124 @@
   <a class="skip" href="#main" data-i18n="skip">Vai al contenuto</a>
   <noscript><p class="noscript" data-i18n="noscript">Questo sito ha bisogno di JavaScript per funzionare.</p></noscript>
 
-  <header class="hero">
+  <header class="site-head" id="top">
     <div class="wrap">
-      <p class="kicker" data-i18n="hero.kicker">Avengers: Doomsday · 18 dicembre 2026</p>
-      <h1 data-i18n="hero.title">Sei pronto per Doomsday?</h1>
-      <p class="lead" data-i18n="hero.lead">Segna cosa hai già visto, dicci quante ore hai e ti diamo il piano più corto per arrivare preparato. Per i titoli che non fai in tempo, un riassunto di 2 minuti.</p>
-      <p class="countdown" id="countdown"></p>
-      <p class="note" data-i18n="hero.dateNote">Data di uscita negli Stati Uniti (Marvel.com): in Italia può variare di un giorno o due.</p>
-      <p class="note" data-i18n="hero.spoilerNote">I riassunti non rivelano nulla di Doomsday, ma raccontano i punti chiave dei titoli precedenti, quindi contengono spoiler di quei film.</p>
+      <a class="brand" href="#top"><svg class="sigil" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M24 7l17 17-17 17L7 24z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="15" r="5.5" fill="currentColor"/><circle cx="33" cy="24" r="5.5" fill="currentColor"/><circle cx="24" cy="33" r="5.5" fill="currentColor"/><circle cx="15" cy="24" r="5.5" fill="currentColor"/><circle cx="24" cy="24" r="3" fill="var(--sigil-core,#0A0E0C)"/></svg><span data-i18n="brand">Pronto per Doomsday</span></a>
+      <span class="badge-fan" data-i18n="badgeFan">Progetto di fan</span>
     </div>
   </header>
 
-  <main id="main" class="wrap">
-    <section aria-labelledby="seen-h" class="panel">
-      <h2 id="seen-h" data-i18n="seen.title">1. Cosa hai già visto</h2>
-      <p data-i18n="seen.lead">Spunta i titoli che hai visto. Le tue scelte restano salvate su questo dispositivo.</p>
-      <h3 data-i18n="seen.essentialTitle">Essenziali (lista ufficiale Marvel)</h3>
-      <ul class="titles" id="list-essential"></ul>
-      <h3 data-i18n="seen.usefulTitle">Utili, ma non indispensabili</h3>
-      <ul class="titles" id="list-useful"></ul>
-      <p><button type="button" class="btn ghost" id="reset" data-i18n="seen.reset">Azzera i miei dati</button></p>
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div>
+        <p class="kicker rise rise-0"--d="0" data-i18n="hero.kicker">Al cinema dal 18 dicembre 2026</p>
+        <h1 id="hero-h" class="rise rise-1"><span class="pre" data-i18n="hero.titlePre">Sei pronto per</span> <span class="doom" data-i18n="hero.titleDoom">Doomsday?</span></h1>
+        <p class="lead rise rise-2"--d="2" data-i18n="hero.lead">Segna cosa hai già visto, dicci quante ore hai e ti diamo il piano più corto per arrivare preparato. Per i titoli che non fai in tempo, un riassunto di 2 minuti.</p>
+        <div class="cta-row rise rise-3"--d="3">
+          <a class="btn btn--primary pulse" href="#seen" data-i18n="hero.ctaStart">Inizia il recupero</a>
+          <a class="btn btn--secondary" href="#come" data-i18n="hero.ctaHow">Come funziona</a>
+        </div>
+        <p class="countdown rise rise-4"--d="4" id="countdown"></p>
+        <p class="note" data-i18n="hero.dateNote">Data di uscita negli Stati Uniti (Marvel.com): in Italia può variare di un giorno o due.</p>
+        <p class="note" data-i18n="hero.spoilerNote">I riassunti non rivelano nulla di Doomsday, ma raccontano i punti chiave dei titoli precedenti, quindi contengono spoiler di quei film.</p>
+        <ol class="steps rise rise-5" id="come"--d="5">
+          <li><b aria-hidden="true">1</b><span data-i18n="hero.step1">Spunta cosa hai visto</span></li>
+          <li><b aria-hidden="true">2</b><span data-i18n="hero.step2">Dai le tue ore</span></li>
+          <li><b aria-hidden="true">3</b><span data-i18n="hero.step3">Condividi la card</span></li>
+        </ol>
+      </div>
+      <div class="hero__visual rise rise-2"--d="2" role="img" id="hero-visual" aria-label="">
+        <svg class="arch" viewBox="0 0 320 400" width="320" height="400" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="h-win" x1="0" y1="0" x2="0" y2="1"><stop offset="0"stop-color="var(--color-accent)"/><stop offset="1"stop-color="var(--color-accent-mid)"/></linearGradient>
+<linearGradient id="h-ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34433d"/><stop offset=".5" stop-color="#1c2622"/><stop offset="1" stop-color="#101714"/></linearGradient>
+<radialGradient id="h-rv" cx=".35" cy=".3" r=".8"><stop offset="0"stop-color="var(--color-brass-light)"/><stop offset=".45"stop-color="var(--color-brass)"/><stop offset="1"stop-color="var(--color-brass-dark)"/></radialGradient>
+<filter id="h-hm" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="11" result="n"/><feDiffuseLighting in="n" lighting-color="#d4efe0" surfaceScale="2.6"><feDistantLight azimuth="225" elevation="55"/></feDiffuseLighting></filter>
+<clipPath id="h-cp"><path d="M20.0 382.0V190.9A176.5 176.5 0 0 1 160.0 18.2A176.5 176.5 0 0 1 300.0 190.9V382.0Z"/></clipPath>
+</defs>
+<path d="M8.0 394.0V190.9A188.5 188.5 0 0 1 160.0 6.0A188.5 188.5 0 0 1 312.0 190.9V394.0Z" fill="url(#h-ring)"stroke="var(--color-brass)" stroke-width="2"/>
+<path d="M20.0 382.0V190.9A176.5 176.5 0 0 1 160.0 18.2A176.5 176.5 0 0 1 300.0 190.9V382.0Z" fill="url(#h-win)"/>
+<rect x="0" y="0" width="320" height="400" filter="url(#h-hm)" clip-path="url(#h-cp)" opacity=".34"mix-blend-mode="multiply"/>
+<path d="M20.0 382.0V190.9A176.5 176.5 0 0 1 160.0 18.2A176.5 176.5 0 0 1 300.0 190.9V382.0Z" fill="none"stroke="var(--color-brass-dark)" stroke-width="2"/>
+<path d="M30.0 372.0V190.9A166.5 166.5 0 0 1 160.0 28.5A166.5 166.5 0 0 1 290.0 190.9V372.0Z" fill="none"stroke="var(--color-on-accent)" stroke-opacity=".35" stroke-width="2"/>
+<circle cx="20.9" cy="141.3" r="3.1" fill="url(#h-rv)" stroke="#000" stroke-opacity=".5" stroke-width="1"/><circle cx="299.1" cy="141.3" r="3.1" fill="url(#h-rv)" stroke="#000" stroke-opacity=".5" stroke-width="1"/><circle cx="55.5" cy="75.0" r="3.1" fill="url(#h-rv)" stroke="#000" stroke-opacity=".5" stroke-width="1"/><circle cx="264.5" cy="75.0" r="3.1" fill="url(#h-rv)" stroke="#000" stroke-opacity=".5" stroke-width="1"/><circle cx="113.8" cy="28.2" r="3.1" fill="url(#h-rv)" stroke="#000" stroke-opacity=".5" stroke-width="1"/><circle cx="206.2" cy="28.2" r="3.1" fill="url(#h-rv)" stroke="#000" stroke-opacity=".5" stroke-width="1"/><circle cx="14.0" cy="219.6" r="3.1" fill="url(#h-rv)" stroke="#000" stroke-opacity=".5" stroke-width="1"/><circle cx="306.0" cy="219.6" r="3.1" fill="url(#h-rv)" stroke="#000" stroke-opacity=".5" stroke-width="1"/><circle cx="14.0" cy="296.0" r="3.1" fill="url(#h-rv)" stroke="#000" stroke-opacity=".5" stroke-width="1"/><circle cx="306.0" cy="296.0" r="3.1" fill="url(#h-rv)" stroke="#000" stroke-opacity=".5" stroke-width="1"/><circle cx="14.0" cy="362.9" r="3.1" fill="url(#h-rv)" stroke="#000" stroke-opacity=".5" stroke-width="1"/><circle cx="306.0" cy="362.9" r="3.1" fill="url(#h-rv)" stroke="#000" stroke-opacity=".5" stroke-width="1"/><circle cx="68.8" cy="388.0" r="3.1" fill="url(#h-rv)" stroke="#000" stroke-opacity=".5" stroke-width="1"/><circle cx="160.0" cy="388.0" r="3.1" fill="url(#h-rv)" stroke="#000" stroke-opacity=".5" stroke-width="1"/><circle cx="251.2" cy="388.0" r="3.1" fill="url(#h-rv)" stroke="#000" stroke-opacity=".5" stroke-width="1"/>
+</svg>
+        <div class="txt k" aria-hidden="true" data-i18n="ready.meterLabel">Sei pronto al</div>
+        <div class="txt n" aria-hidden="true"><span id="hero-pct">0</span><small>%</small></div>
+        <div class="mini" aria-hidden="true" id="hero-mini"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main">
+    <section aria-labelledby="seen-h" class="section" id="seen">
+      <div class="wrap">
+        <div class="section-head"><span class="section-num" aria-hidden="true">01</span><h2 id="seen-h" data-i18n="seen.heading">Cosa hai già visto</h2><p data-i18n="seen.lead">Spunta i titoli che hai visto. Le tue scelte restano salvate su questo dispositivo.</p></div>
+        <div class="panel">
+          <h3 class="group-title"><span data-i18n="seen.essentialTitle">Essenziali (lista ufficiale Marvel)</span> <span id="count-essential"></span></h3>
+          <ul class="titles" id="list-essential"></ul>
+          <h3 class="group-title"><span data-i18n="seen.usefulTitle">Utili, ma non indispensabili</span> <span id="count-useful"></span></h3>
+          <ul class="titles" id="list-useful"></ul>
+          <p><button type="button" class="btn ghost" id="reset" data-i18n="seen.reset">Azzera i miei dati</button></p>
+        </div>
+      </div>
     </section>
 
-    <section aria-labelledby="plan-h" class="panel">
-      <h2 id="plan-h" data-i18n="plan.title">2. Il tuo piano</h2>
-      <div class="field">
-        <label for="hours" data-i18n="plan.hoursLabel">Quante ore hai prima del film?</label>
-        <input id="hours" type="number" inputmode="decimal" min="0" max="200" step="0.5" aria-describedby="hours-help">
-        <p class="help" id="hours-help" data-i18n="plan.hoursHelp">Anche a metà ore, ad esempio 7,5.</p>
+    <section aria-labelledby="plan-h" class="section" id="plan">
+      <div class="wrap">
+        <div class="section-head"><span class="section-num" aria-hidden="true">02</span><h2 id="plan-h" data-i18n="plan.heading">Il tuo piano</h2></div>
+        <div class="panel">
+          <div class="hours">
+            <label for="hours" data-i18n="plan.hoursLabel">Quante ore hai prima del film?</label>
+            <div class="stepper">
+              <button class="stepper__btn" type="button" id="hours-minus" aria-label="Diminuisci di mezz'ora" data-i18n-aria="plan.hoursMinus"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg></button>
+              <span class="stepper__field"><input id="hours" type="number" inputmode="decimal" min="0" max="200" step="0.5" aria-describedby="hours-help"><span class="unit" aria-hidden="true" data-i18n="plan.hoursUnit">ore</span></span>
+              <button class="stepper__btn" type="button" id="hours-plus" aria-label="Aumenta di mezz'ora" data-i18n-aria="plan.hoursPlus"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg></button>
+            </div>
+            <div class="chips" role="group" aria-label="Scelte rapide" data-i18n-aria="plan.quickChoices" id="chips"><label class="chip"><input type="radio" name="quick" value="2"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="tick" d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter" pathLength="1"/></svg>2 h</span></label><label class="chip"><input type="radio" name="quick" value="4"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="tick" d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter" pathLength="1"/></svg>4 h</span></label><label class="chip"><input type="radio" name="quick" value="5"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="tick" d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter" pathLength="1"/></svg>5 h</span></label><label class="chip"><input type="radio" name="quick" value="8"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="tick" d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter" pathLength="1"/></svg>8 h</span></label><label class="chip"><input type="radio" name="quick" value="12"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="tick" d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter" pathLength="1"/></svg>12 h</span></label></div>
+            <p class="help" id="hours-help" data-i18n="plan.hoursHelp">Anche a metà ore, ad esempio 7,5.</p>
+          </div>
+          <div id="plan-summary" class="summary-box" aria-live="polite"></div>
+          <div id="plan-out"></div>
+        </div>
       </div>
-      <div id="plan-summary" class="summary" aria-live="polite"></div>
-      <div id="plan-out"></div>
     </section>
 
-    <section aria-labelledby="ready-h" class="panel">
-      <h2 id="ready-h" data-i18n="ready.title">3. La tua prontezza</h2>
-      <p class="score" id="score-text" aria-live="polite"></p>
-      <progress id="score-bar" max="100" value="0" aria-labelledby="ready-h"></progress>
-      <p class="verdict" id="verdict"></p>
-      <p class="help" data-i18n="ready.explain">Un titolo visto vale per intero, un riassunto letto per metà. I titoli essenziali pesano più di quelli utili, e quelli più legati a Doomsday pesano di più.</p>
+    <section aria-labelledby="ready-h" class="section" id="ready">
+      <div class="wrap">
+        <div class="section-head"><span class="section-num" aria-hidden="true">03</span><h2 id="ready-h" data-i18n="ready.heading">La tua prontezza</h2></div>
+        <div class="panel">
+          <div class="hero-result">
+            <div class="meter__label" data-i18n="ready.meterLabel">Sei pronto al</div>
+            <p class="score" id="score-text" role="meter" aria-labelledby="ready-h" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-live="polite"></p>
+            <div class="meter__bar" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="meter__scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
+            <p class="verdict" id="verdict"></p>
+            <p class="help" data-i18n="ready.explain">Un titolo visto vale per intero, un riassunto letto per metà. I titoli essenziali pesano più di quelli utili, e quelli più legati a Doomsday pesano di più.</p>
+          </div>
 
-      <h3 data-i18n="ready.cardTitle">Card da condividere</h3>
-      <fieldset class="formats">
-        <legend data-i18n="ready.format">Formato</legend>
-        <label><input type="radio" name="format" value="post" checked> <span data-i18n="ready.formatPost">Post (1080×1350)</span></label>
-        <label><input type="radio" name="format" value="story"> <span data-i18n="ready.formatStory">Storia (1080×1920)</span></label>
-      </fieldset>
-      <div class="card-wrap"><canvas id="card" width="1080" height="1350" role="img"></canvas></div>
-      <div class="actions">
-        <button type="button" class="btn" id="download">Scarica 1080×1350</button>
-        <button type="button" class="btn secondary" id="share" hidden data-i18n="ready.share">Condividi</button>
+          <h3 data-i18n="ready.cardTitle">Card da condividere</h3>
+          <fieldset class="formats">
+            <legend data-i18n="ready.format">Formato</legend>
+            <label><input type="radio" name="format" value="post" checked><span class="dot" aria-hidden="true"></span><span data-i18n="ready.formatPost">Post (1080×1350)</span></label>
+            <label><input type="radio" name="format" value="story"><span class="dot" aria-hidden="true"></span><span data-i18n="ready.formatStory">Storia (1080×1920)</span></label>
+          </fieldset>
+          <div class="card-wrap"><canvas id="card" width="1080" height="1350" role="img"></canvas></div>
+          <div class="actions">
+            <button type="button" class="btn btn--primary" id="download">Scarica 1080×1350</button>
+            <button type="button" class="btn secondary" id="share" hidden data-i18n="ready.share">Condividi</button>
+          </div>
+          <p class="help" id="card-status" role="status"></p>
+        </div>
       </div>
-      <p class="help" id="card-status" role="status"></p>
     </section>
   </main>
 
-  <footer class="wrap site-footer">
-    <p data-i18n="footer.disclaimer">Sito fan non ufficiale. Non è affiliato né approvato da Marvel Studios o The Walt Disney Company. Marvel, Avengers e i titoli citati sono marchi dei rispettivi proprietari. Testi originali, nessuna immagine o logo ufficiale.</p>
-    <p id="sources"></p>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><strong data-i18n="footer.fanNote">Progetto di fan, non affiliato a Marvel né a Disney.</strong> <span data-i18n="footer.disclaimer">Sito fan non ufficiale. Non è affiliato né approvato da Marvel Studios o The Walt Disney Company. Marvel, Avengers e i titoli citati sono marchi dei rispettivi proprietari. Testi originali, nessuna immagine o logo ufficiale.</span></p>
+      <p id="sources"></p>
+    </div>
   </footer>
 </body>
 </html>

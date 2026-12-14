@@ -1,40 +1,32 @@
 /*
-  TEMA. Questo e l'unico file da cambiare per la grafica finale.
-  Tutte le variabili sono usate da css/style.css e dalla card (js/card.js legge le --card-*).
-  Per i font: impostare --font-display e --font-body (font di sistema o file locali con @font-face),
-  oppure Google Fonts (vedi commento in index.html sulla CSP).
-  Tema segnaposto: scuro e neutro.
+  TEMA. Unico file da cambiare per ritoccare la grafica.
+  I token del designer (Il designer, 14 dicembre 2026) sono in css/tokens.css, copiato senza modifiche
+  (solo i percorsi dei font sono stati resi relativi a css/). Qui sotto ci sono gli @font-face e gli
+  alias verso i nomi generici che usava il tema neutro, cosi css/style.css e js/card.js leggono
+  sempre le variabili giuste.
 */
+
 :root {
-  /* Superfici e testo */
-  --bg: #0e0f13;
-  --bg-elevated: #171921;
-  --bg-sunken: #11131a;
-  --border: #2d3140;
-  --text: #eceef3;
-  --text-muted: #aeb3c2;
+  /* alias del vecchio tema neutro -> token del designer */
+  --bg: var(--color-bg);
+  --bg-elevated: var(--color-surface);
+  --bg-sunken: var(--color-surface-sunken);
+  --border: var(--color-border);
+  --text: var(--color-text);
+  --text-muted: var(--color-text-muted);
+  --accent: var(--color-accent);
+  --on-accent: var(--color-on-accent);
+  --focus: var(--color-focus);
 
-  /* Colore d'accento e testo sopra l'accento (contrasto verificato >= 4.5:1) */
-  --accent: #f2b441;
-  --on-accent: #1a1303;
-  --accent-soft: rgba(242, 180, 65, 0.14);
-  --focus: #8ec5ff;
-  --success: #6fd49a;
-
-  /* Tipografia */
-  --font-display: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-
-  /* Forma */
-  --radius: 14px;
-  --radius-sm: 8px;
-  --hero-bg: radial-gradient(120% 90% at 50% 0%, #232636 0%, var(--bg) 70%);
-
-  /* Card da condividere (canvas) */
-  --card-bg-1: #0e0f13;
-  --card-bg-2: #1d2030;
-  --card-accent: #f2b441;
-  --card-text: #f4f5f8;
-  --card-muted: #b4b9c6;
-  --card-track: rgba(255, 255, 255, 0.14);
+  /* card condivisibile (canvas): legge i token del designer */
+  --card-bg: var(--color-bg-deep);
+  --card-accent: var(--color-accent);
+  --card-accent-mid: var(--color-accent-mid);
+  --card-on-accent: var(--color-on-accent);
+  --card-text: var(--color-text);
+  --card-muted: var(--color-text-muted);
+  --card-brass: var(--color-brass);
+  --card-brass-light: var(--color-brass-light);
+  --card-brass-dark: var(--color-brass-dark);
+  --card-deep: var(--color-accent-deep);
 }

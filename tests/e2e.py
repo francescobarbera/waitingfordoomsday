@@ -39,7 +39,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=["--no-sandbox"])
 
     # ---------- MOBILE 320px ----------
-    ctx = browser.new_context(viewport={"width": 320, "height": 700}, device_scale_factor=2, accept_downloads=True, locale="it-IT")
+    ctx = browser.new_context(viewport={"width": 320, "height": 700}, device_scale_factor=2, accept_downloads=True, locale="it-IT", reduced_motion="reduce")
     ctx.add_init_script(SHARE_MOCK)
     page = ctx.new_page()
     errors, requests = [], []
@@ -144,7 +144,9 @@ with sync_playwright() as p:
     # navigazione da tastiera: Tab arriva al primo checkbox
     page.evaluate("localStorage.clear()")
     page.goto(URL); page.wait_for_selector("#list-essential li")
-    page.keyboard.press("Tab"); page.keyboard.press("Tab")
+    for _ in range(12):
+        page.keyboard.press("Tab")
+        if page.evaluate("document.activeElement.id || ''").startswith("seen-"): break
     focused = page.evaluate("document.activeElement.id || document.activeElement.tagName")
     check("tastiera: focus raggiunge i controlli", focused.startswith("seen-") or focused == "SUMMARY", focused)
     page.keyboard.press("Space")
@@ -169,7 +171,7 @@ with sync_playwright() as p:
     ctx.close()
 
     # ---------- DESKTOP ----------
-    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="it-IT")
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="it-IT", reduced_motion="reduce")
     page = ctx.new_page()
     page.goto(URL); page.wait_for_selector("#list-essential li")
     for tid in ["xmen", "x2", "firstavenger", "avengers", "infinitywar", "endgame"]:

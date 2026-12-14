@@ -22,7 +22,9 @@ Serve un server HTTP (i moduli ES non funzionano da `file://`). Per metterlo onl
 
 ```
 index.html            struttura della pagina (CSP restrittiva via <meta>; il testo statico è allineato a i18n.js)
-css/theme.css         SOLO variabili: colori, font, raggi, colori della card. Qui lavora il designer
+css/tokens.css        token del designer (palette, font @font-face, texture, movimento); copiato dal design
+css/theme.css         alias dei nomi generici del vecchio tema neutro verso i token del designer
+fonts/                4 font woff2 self-hosted (Cinzel, Source Sans 3 + corsivo, Big Shoulders Display)
 css/style.css         layout e componenti, usa solo le variabili del tema
 js/main.js            interfaccia: rendering, eventi, download/condivisione
 js/plan.js            logica pura: prontezza, piano più corto, countdown (testata)
@@ -36,15 +38,13 @@ tests/i18n-sync.test.mjs   verifica che index.html sia allineato a i18n.js
 tests/e2e.py          test end-to-end con Playwright (Python): serve il sito, prova le due funzioni, salva screenshot
 ```
 
-## Cambiare il tema (designer)
+## Tema e grafica
 
-Modificare solo `css/theme.css`:
-
-- `--bg`, `--bg-elevated`, `--text`, `--text-muted`, `--accent`, `--on-accent`, ecc.: colori del sito. Mantenere contrasto ≥ 4,5:1 tra testo e sfondo e tra `--on-accent` e `--accent`.
-- `--font-display`, `--font-body`: font. Con font locali, aggiungere `@font-face` in theme.css con file nella cartella del sito; con Google Fonts aggiungere il `<link>` in index.html e allargare `style-src`/`font-src` nella CSP.
-- `--card-*`: colori della card condivisibile (il canvas li legge a ogni disegno).
-
-Nessun logo, immagine, poster o font ufficiale Marvel: tutto il materiale grafico deve essere originale.
+La grafica segue la direzione del designer approvata da Francesco (ferro forgiato, verde smeraldo acido, ottone, archi gotici).
+- Colori, font, texture e durate: `css/tokens.css`. `css/theme.css` contiene solo gli alias verso i nomi del vecchio tema neutro e le variabili `--card-*` lette dalla card.
+- Font self-hosted in `fonts/`: nessuna richiesta esterna, la CSP resta `default-src 'self'` (con `font-src 'self'`).
+- Nessuno stile inline (la CSP blocca `style="..."`): ritardi di animazione e segmenti sono gestiti con classi/nth-child.
+- `prefers-reduced-motion: reduce` azzera le durate (token in tokens.css) e disattiva le animazioni di entrata.
 
 ## Dati e testi
 
@@ -60,7 +60,7 @@ node --test tests/*.test.mjs   # logica e allineamento i18n (Node 20+)
 python3 tests/e2e.py           # end-to-end (serve: pip install playwright e Chrome/Chromium; il percorso è in tests/e2e.py)
 ```
 
-Il test e2e verifica: 16+2 titoli, nessun overflow a 320px, piano rispetta le ore, riassunti, persistenza dopo il ricarico, download PNG 1080×1350 e 1080×1920 (dimensioni reali), Web Share (simulata), tastiera, reset, nessuna richiesta esterna né errori in console. Gli screenshot vanno in `/workspace/adventures-shots/` (o nella cartella passata come argomento).
+Il test e2e verifica (con movimento ridotto, per screenshot stabili): 16+2 titoli, nessun overflow a 320px, piano rispetta le ore, riassunti, persistenza dopo il ricarico, download PNG 1080×1350 e 1080×1920 (dimensioni reali), Web Share (simulata), tastiera, reset, nessuna richiesta esterna né errori in console. Gli screenshot vanno in `/workspace/adventures-shots/` (o nella cartella passata come argomento).
 
 Lighthouse (14 dicembre 2026, sito servito con python http.server): prestazioni, accessibilità, best practice e SEO 100 sia su mobile sia su desktop.
 
@@ -75,3 +75,10 @@ Le durate dei film coincidono tra le due fonti. Le durate delle serie (Loki, 6 e
 ## Disclaimer
 
 Sito fan non ufficiale, non affiliato né approvato da Marvel Studios o The Walt Disney Company (il disclaimer è nel footer).
+
+## Card condivisibile
+
+Disegnata in `js/card.js` con le coordinate del designer. Nome sulla card: «PRONTO PER DOOMSDAY».
+Il dominio non esiste ancora: la costante `SITE_DOMAIN` in `js/card.js` è vuota e la riga con il dominio è nascosta. Quando ci sarà un dominio, scriverlo lì e la riga «Fai anche tu il piano di recupero · dominio» ricompare sulla card post.
+La riga statistiche usa i nostri dati: «Ti mancano N titoli essenziali · X h YY min» (tempo per vedere gli essenziali mancanti). Il punteggio resta la nostra formula (visto 100%, riassunto letto 50%, pesata).
+La card viene disegnata solo quando entra nello schermo (IntersectionObserver) e il modulo `card.js` si carica su richiesta, per non rallentare il primo rendering.

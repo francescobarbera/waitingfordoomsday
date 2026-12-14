@@ -1,0 +1,131 @@
+/* =====================================================================
+   tokens.css — "Pronto per Doomsday" · fan page per Avengers: Doomsday
+   Direzione grafica: ferro forgiato + verde smeraldo acido + ottone araldico.
+   Token con nomi generici (--color-bg, --color-surface, ...): mappabili 1:1
+   su un tema neutro a variabili CSS. Nessun asset ufficiale Marvel/Disney.
+   Font self-hosted (Google Fonts, licenza OFL) in ./fonts/
+   ===================================================================== */
+
+@font-face{font-family:"Cinzel";src:url("../fonts/cinzel-var-latin.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url("../fonts/sourcesans3-var-latin.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url("../fonts/sourcesans3-italic-var-latin.woff2") format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Big Shoulders Display";src:url("../fonts/bigshouldersdisplay-var-latin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+
+:root{
+  color-scheme: dark;
+
+  /* ---- Colore: superfici (ferro verdastro, dal più scuro al più chiaro) ---- */
+  --color-bg-deep:        #060907;  /* fondo card condivisibile, vignetta */
+  --color-bg:             #0A0E0C;  /* sfondo pagina */
+  --color-surface-sunken: #0E1311;  /* campi input, vani */
+  --color-surface:        #131A17;  /* card, pannelli */
+  --color-surface-raised: #1C2622;  /* card in evidenza, hover */
+  --color-surface-strong: #27342F;  /* bottone disabilitato, chip, anello metallico */
+  --color-paper:          #E6EBDD;  /* "pergamena fredda": card riassunto (contrasto invertito) */
+
+  /* ---- Colore: testo ---- */
+  --color-text:           #EDF3EC;  /* testo principale */
+  --color-text-muted:     #AEBDB3;  /* testo secondario */
+  --color-text-subtle:    #8FA196;  /* meta, etichette (>=5.7:1 su superfici) */
+  --color-on-paper:       #0E1613;  /* testo su --color-paper */
+  --color-on-paper-muted: #3F4F46;  /* testo secondario su paper */
+  --color-on-accent:      #04140A;  /* testo/icone su --color-accent */
+
+  /* ---- Colore: accento (smeraldo acido) ---- */
+  --color-accent:         #44F08C;  /* CTA, numeri, selezione, focus-glow */
+  --color-accent-hover:   #6BF7A5;
+  --color-accent-pressed: #2BC46F;
+  --color-accent-mid:     #22B96A;  /* fondo del gradiente della finestra-arco */
+  --color-accent-deep:    #0F5C38;  /* pannelli verdi pieni (risultato) */
+  --color-accent-glow:    rgba(68,240,140,.35);
+
+  /* ---- Colore: ottone araldico (rivetti, cornici, date) ---- */
+  --color-brass:          #C9A44C;
+  --color-brass-light:    #F0D27E;  /* anche colore del focus ring */
+  --color-brass-dark:     #7A6126;
+
+  /* ---- Colore: stato ---- */
+  --color-danger:         #FF8A6B;  /* avvisi "tempo insufficiente" (sempre con icona + testo) */
+  --color-disabled-text:  #7F9186;
+
+  /* ---- Colore: bordi / focus ---- */
+  --color-border:         #34443D;  /* decorativo (non porta informazione) */
+  --color-border-strong:  #7F9588;  /* bordo di controlli: >=4.8:1 (soglia WCAG 3:1) */
+  --color-focus:          #F0D27E;
+
+  /* ---- Font ---- */
+  --font-display: "Cinzel", "Trajan Pro", "Times New Roman", serif;           /* titoli: maiuscole incise */
+  --font-body:    "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-numeric: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif; /* percentuali, ore, passi */
+
+  /* ---- Scala tipografica (mobile first, fluida) ---- */
+  --text-xs:   0.8125rem;                         /* 13 — solo etichette maiuscole */
+  --text-sm:   0.9375rem;                         /* 15 */
+  --text-base: 1.0625rem;                         /* 17 */
+  --text-lg:   1.25rem;                           /* 20 */
+  --text-xl:   1.5rem;                            /* 24 */
+  --text-2xl:  clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+  --text-3xl:  clamp(2.25rem, 1.4rem + 4vw, 3.75rem);
+  --text-hero: clamp(3rem, 1.2rem + 9.2vw, 7rem); /* "DOOMSDAY?" */
+  --text-numeral: clamp(5.5rem, 3rem + 20vw, 11rem);
+  --leading-tight: 1.05;
+  --leading-snug:  1.25;
+  --leading-body:  1.55;
+  --tracking-caps: 0.14em;
+  --tracking-display: 0.02em;
+  --weight-body: 400; --weight-strong: 700; --weight-display: 800; --weight-display-black: 900;
+
+  /* ---- Spazi (base 4px) ---- */
+  --space-1: .25rem; --space-2: .5rem;  --space-3: .75rem; --space-4: 1rem;
+  --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem;   --space-10: 2.5rem;
+  --space-12: 3rem;  --space-16: 4rem;  --space-20: 5rem;
+  --gutter: 1rem;               /* margine laterale mobile (>=16px) */
+  --content-max: 70rem;         /* 1120px */
+  --touch-min: 3rem;            /* 48px: bersaglio minimo (WCAG 2.5.8 chiede 24, noi 48) */
+
+  /* ---- Raggi e smussi: il metallo è spigoloso, niente bolle ---- */
+  --radius-xs: 2px; --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px; --radius-pill: 999px;
+  --chamfer-sm: 6px;  --chamfer-md: 10px;  --chamfer-lg: 16px;  /* angoli tagliati (clip-path) */
+
+  /* ---- Bordi ---- */
+  --border-width: 1px;  --border-width-strong: 2px;
+  --border-hairline: 1px solid var(--color-border);
+  --border-control:  2px solid var(--color-border-strong);
+  --border-brass:    1px solid var(--color-brass-dark);
+
+  /* ---- Ombre ---- */
+  --shadow-plate:  0 1px 0 rgba(255,255,255,.06) inset, 0 -1px 0 rgba(0,0,0,.5) inset, 0 8px 24px -10px rgba(0,0,0,.8);
+  --shadow-raised: 0 1px 0 rgba(255,255,255,.09) inset, 0 14px 32px -12px rgba(0,0,0,.9);
+  --shadow-pressed: 0 3px 8px rgba(0,0,0,.7) inset;
+  --shadow-glow:   0 0 0 1px rgba(68,240,140,.35), 0 0 28px -4px var(--color-accent-glow);
+  --shadow-focus:  0 0 0 3px var(--color-bg), 0 0 0 6px var(--color-focus);
+  --focus-ring: 3px solid var(--color-focus);
+  --focus-offset: 3px;
+
+  /* ---- Movimento ---- */
+  --duration-instant: 90ms; --duration-fast: 140ms; --duration-base: 220ms; --duration-slow: 640ms; --duration-forge: 1100ms;
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --ease-forge: cubic-bezier(.7,0,.2,1);   /* colpo di martello: parte lento, scatta, si assesta */
+  --ease-spring: cubic-bezier(.34,1.56,.64,1);
+
+  /* ---- Texture (SVG inline, zero raster). Usare come ::before a bassa opacità ---- */
+  --texture-hammered: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='h' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='3' seed='7' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23b9d0c2' surfaceScale='2.4'%3E%3CfeDistantLight azimuth='225' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23h)'/%3E%3C/svg%3E");  /* metallo martellato (feTurbulence + luce diffusa) */
+  --texture-grain:    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23g)'/%3E%3C/svg%3E");     /* grana fine */
+  --texture-brushed:  repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px, rgba(0,0,0,.12) 3px 4px, transparent 4px 7px);
+  --gradient-plate:   linear-gradient(180deg, #24312c 0%, #17201c 38%, #101714 100%);
+  --gradient-accent:  linear-gradient(180deg, var(--color-accent) 0%, var(--color-accent-mid) 100%);
+  --gradient-glow-top: radial-gradient(120% 60% at 50% 0%, rgba(68,240,140,.16), transparent 62%);
+  --texture-rivet:    radial-gradient(circle at 35% 30%, var(--color-brass-light) 0 18%, var(--color-brass) 36%, var(--color-brass-dark) 78%, transparent 82%);
+}
+
+@media (min-width: 48em){ :root{ --gutter: 2rem; } }
+
+/* Movimento ridotto: nessuna animazione di entrata/forgia; le transizioni di stato restano istantanee */
+@media (prefers-reduced-motion: reduce){
+  :root{ --duration-instant:0ms; --duration-fast:0ms; --duration-base:0ms; --duration-slow:0ms; --duration-forge:0ms; }
+}
+
+/* Alto contrasto di sistema: lascia decidere al browser, mantieni i bordi */
+@media (forced-colors: active){
+  :root{ --color-border: CanvasText; --color-border-strong: CanvasText; --color-focus: Highlight; }
+}

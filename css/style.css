@@ -1,0 +1,101 @@
+/* Stile di base: mobile first, nessun colore o font fissato qui (vedi theme.css). */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.55 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.wrap { width: 100%; max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; margin: 0 0 .6em; }
+h1 { font-size: clamp(1.8rem, 8vw, 3rem); }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.05rem; margin-top: 1.4em; color: var(--text-muted); }
+p { margin: 0 0 .9em; }
+a { color: var(--accent); }
+
+.skip { position: absolute; left: -999px; top: 0; background: var(--accent); color: var(--on-accent); padding: .6rem 1rem; z-index: 10; }
+.skip:focus { left: 0; }
+.noscript { background: var(--accent); color: var(--on-accent); margin: 0; padding: 1rem; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+.hero { background: var(--hero-bg); padding: 2rem 0 1.4rem; border-bottom: 1px solid var(--border); }
+.kicker { color: var(--accent); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .8rem; margin-bottom: .5rem; }
+.lead { font-size: 1.1rem; }
+.countdown { font-weight: 700; font-size: 1.15rem; }
+.note { color: var(--text-muted); font-size: .9rem; }
+
+.panel { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1rem; margin: 1.2rem 0; }
+
+/* Elenco titoli */
+.titles { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .5rem; }
+.title-item { background: var(--bg-sunken); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .4rem .7rem; }
+.title-item .row { display: flex; gap: .7rem; align-items: flex-start; }
+input[type="checkbox"] { width: 1.5rem; height: 1.5rem; margin: .3rem 0 0; flex: none; accent-color: var(--accent); }
+.title-item label { flex: 1; min-height: 2.75rem; padding: .25rem 0; cursor: pointer; display: block; }
+.name { font-weight: 700; }
+.meta { display: block; color: var(--text-muted); font-size: .88rem; }
+.seen-flag { display: none; color: var(--success); font-weight: 700; font-size: .88rem; }
+input:checked + label .seen-flag { display: inline; }
+input:checked + label .name { text-decoration: line-through; text-decoration-thickness: 1px; }
+details { margin: .1rem 0 .3rem; }
+summary { cursor: pointer; color: var(--accent); font-size: .92rem; padding: .35rem 0; min-height: 2.5rem; display: flex; align-items: center; }
+details p { font-size: .95rem; }
+
+/* Piano */
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-weight: 700; margin-bottom: .4rem; }
+input[type="number"] {
+  width: 8rem; font: inherit; color: var(--text); background: var(--bg-sunken);
+  border: 2px solid var(--border); border-radius: var(--radius-sm); padding: .6rem .7rem; min-height: 2.75rem;
+}
+.help { color: var(--text-muted); font-size: .88rem; margin-top: .4rem; }
+.summary { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius-sm); padding: .7rem .9rem; margin-bottom: 1rem; }
+.summary p:last-child { margin-bottom: 0; }
+progress { width: 100%; height: 1.1rem; display: block; accent-color: var(--accent); }
+.plan-list { padding-left: 1.4rem; margin: 0 0 1rem; display: grid; gap: .5rem; }
+.plan-list li { padding-left: .2rem; }
+.badge { display: inline-block; font-size: .78rem; font-weight: 700; border: 1px solid var(--text-muted); border-radius: 999px; padding: 0 .5rem; margin-left: .3rem; white-space: nowrap; }
+.recap-list { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .5rem; }
+.recap-list > li { background: var(--bg-sunken); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .2rem .7rem; }
+.recap-list .row { display: flex; gap: .7rem; align-items: flex-start; margin-top: .5rem; }
+.recap-list .why { color: var(--text-muted); font-style: italic; }
+
+/* Prontezza e card */
+.score { font: 800 2rem/1.1 var(--font-display); margin-bottom: .6rem; }
+.verdict { margin-top: .6rem; font-weight: 600; }
+.formats { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .4rem .8rem .7rem; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
+.formats legend { padding: 0 .4rem; color: var(--text-muted); font-size: .9rem; }
+.formats label { display: flex; gap: .5rem; align-items: center; min-height: 2.75rem; cursor: pointer; }
+input[type="radio"] { width: 1.3rem; height: 1.3rem; accent-color: var(--accent); }
+.card-wrap { display: flex; justify-content: center; background: var(--bg-sunken); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .6rem; }
+canvas { width: 100%; max-width: 22rem; height: auto; border-radius: 6px; display: block; }
+.actions { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1rem 0 .3rem; }
+.btn {
+  font: 700 1rem var(--font-body); min-height: 2.9rem; padding: .6rem 1.2rem; cursor: pointer;
+  background: var(--accent); color: var(--on-accent); border: 2px solid var(--accent); border-radius: var(--radius-sm);
+}
+.btn.secondary { background: transparent; color: var(--accent); }
+.btn.ghost { background: transparent; color: var(--text-muted); border-color: var(--border); font-weight: 500; }
+.btn:hover { filter: brightness(1.1); }
+[hidden] { display: none !important; }
+
+.site-footer { color: var(--text-muted); font-size: .85rem; padding-top: 1rem; padding-bottom: 2.5rem; }
+
+@media (min-width: 40rem) {
+  .wrap { padding: 0 1.5rem; }
+  .panel { padding: 1.5rem; }
+  .titles { grid-template-columns: 1fr 1fr; }
+  canvas { max-width: 26rem; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* Spazio riservato per evitare salti di layout quando il JS riempie le sezioni */
+.countdown { min-height: 1.6em; }
+#plan-summary { min-height: 11rem; }
+.score { min-height: 2.3rem; }
+#list-essential { min-height: 70rem; }
+@media (min-width: 40rem) { #list-essential { min-height: 36rem; } #plan-summary { min-height: 9rem; } }

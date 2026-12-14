@@ -1,0 +1,16 @@
+# dipendenze e output locali
+node_modules/
+.cache/
+dist/
+build/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+# screenshot di test (rigenerabili)
+test-results/
+playwright-report/
